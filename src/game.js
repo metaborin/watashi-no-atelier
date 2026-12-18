@@ -5,10 +5,15 @@ const Game = (() => {
   const equipment={
     violet:'すみれの服',mint:'ミントの服',berry:'いちごの服',sky:'星空のドレス',
     sunny:'ひまわりの服',sailor:'マリンの服',forest:'森のドレス',snow:'雪のドレス',
+    overalls:'デニムつなぎ',sakura:'さくらの着物',baker:'パン屋さん',mermaid:'貝がらドレス',
+    raincoat:'レインコート',kitten:'ねこトレーナー',apple:'りんごドレス',petal:'花びらドレス',
+    bob:'ふんわりボブ',pony:'ポニーテール',buns:'おだんご',braids:'みつあみ',twins:'ツインカール',straight:'さらさらロング',pixie:'ショート',
     star:'星のピン',pink:'ももリボン',daisy:'白いお花',bow:'すみれリボン',hat:'花のぼうし',tiara:'ティアラ',
     beret:'ベレーぼう',butterfly:'ちょうのピン',snowpin:'雪のピン',cherries:'さくらんぼ',
     table:'おやつの机',chair:'木のいす',bear:'くまさん',tree:'みかんの木',lamp:'月のランプ',books:'本と小ばこ',
     cat:'おひるねねこ',pot:'すみれのはち',chair2:'ハートのいす',piano:'ピアノ',bunny:'うさぎさん',globe:'スノードーム',
+    bed:'いちごベッド',desk:'お花のつくえ',shell:'貝がらソファ',shelf:'森の本だな',vanity:'バラの鏡台',drawers:'花のたんす',
+    easel:'お絵かきセット',record:'レコード台',catbox:'ねこのたな',fish:'金魚の水そう',tent:'ひみつのテント',kitchen:'ミニキッチン',trophy:'星のトロフィー',
     garland:'星のかざり',lilac:'すみれマット',peach:'ももマット',leaf:'わかばマット',none:'はずす',
     room:'ひだまり',garden:'春のにわ',night:'星の夜'
   };
@@ -16,23 +21,47 @@ const Game = (() => {
   const pieces={
     table:[69,93,27],chair:[88.7,84,16],cat:[14,94,15],books:[52,96,10.2],
     pot:[53,75,10.5],tree:[90,87,17],bear:[12,91,12],lamp:[52,76,13.5],
-    chair2:[89,86,18],piano:[69,89,23],bunny:[13,94,11],globe:[52,96,10]
+    chair2:[89,86,18],piano:[69,89,23],bunny:[13,94,11],globe:[52,96,10],
+    bed:[74,94,31],desk:[68,91,24],shell:[71,91,30],shelf:[12,81,17],vanity:[71,88,20],drawers:[89,83,17],
+    easel:[13,88,17],record:[88,87,16],catbox:[12,83,18],fish:[88,87,16],tent:[70,91,28],kitchen:[68,92,25],
+    trophy:[52,96,12]
   };
-  const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow'];
+  const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow','overalls','sakura','baker','mermaid','raincoat','kitten','apple','petal'];
+  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie'];
   const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries'];
   const mats=['lilac','peach','leaf','none'];
   const themes=['room','garden','night'];
   const rewards=Object.fromEntries(stories.flatMap(s=>s.prizes.map(p=>[p,s.id])));
-  const owned=(s,id)=>!rewards[id]||s.gifts.includes(id);
-  const kind=id=>outfits.includes(id)?'dress':hair.includes(id)?'hair':id==='garland'?'decoration':mats.includes(id)?'mat':'furniture';
+  const studyPrizes={
+    dress:['sakura','baker','mermaid','raincoat','kitten','apple','petal'],
+    hairstyle:['buns','braids','twins','straight','pixie'],
+    furniture:['bed','desk','shell','shelf','vanity','drawers','record','catbox','fish','tent','kitchen']
+  };
+  const prizes=Object.values(studyPrizes).flat();
+  const kind=id=>outfits.includes(id)?'dress':hairstyles.includes(id)?'hairstyle':hair.includes(id)?'hair':id==='garland'?'decoration':mats.includes(id)?'mat':'furniture';
+  function owned(s,id){
+    if(!Object.hasOwn(equipment,id))return false;
+    if(id==='trophy')return s.studyGifts.length===prizes.length;
+    if(prizes.includes(id))return s.studyGifts.includes(id);
+    return !rewards[id]||s.gifts.includes(id);
+  }
+  function giftInfo(s){
+    const points=Study.earnings(s.study),used=s.studyGifts.length,total=prizes.length;
+    return {...points,used,total,available:Math.max(0,Math.min(points.earned,total)-used),complete:used===total};
+  }
+  function claimStudy(s,id){
+    if(!prizes.includes(id)||owned(s,id)||!giftInfo(s).available)return false;
+    previewGift(s.room,id);s.studyGifts.push(id);
+    return true;
+  }
   const copy=data=>JSON.parse(JSON.stringify(data));
   function day(now=new Date()){
     return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   }
-  const startRoom=()=>({dress:'violet',hair:'pink',mat:'lilac',theme:'room',decoration:false,
+  const startRoom=()=>({dress:'violet',hairstyle:'bob',hair:'pink',mat:'lilac',theme:'room',decoration:false,
     furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
   function initial(){
-    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
+    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
   }
   function rowsAllowed(s,story,sub){
     const gr=s.tracks[sub]||story.grade;
@@ -141,12 +170,16 @@ const Game = (() => {
     ensure(d?.version===1&&has(byId,d.selected)&&Array.isArray(d.gifts)&&Array.isArray(d.later));
     s.selected=d.selected;s.sound=!!d.sound;s.reading=d.reading!==false;
     s.study=Study.restore(d.study,validInput);
+    ensure(d.studyGifts===undefined||Array.isArray(d.studyGifts));
+    s.studyGifts=[...new Set((d.studyGifts||[]).filter(x=>prizes.includes(x)))];
+    ensure(s.studyGifts.length<=Study.earnings(s.study).earned);
     s.gifts=[...new Set(d.gifts.filter(x=>has(rewards,x)))];
     s.later=[...new Set(d.later.filter(x=>has(topics,x)))];
     for(const k of subjectNames)if([3,4].includes(d.tracks?.[k]))s.tracks[k]=d.tracks[k];
-    const r=d.room;
+    const r=d.room,hairstyle=r.hairstyle??'bob';
+    ensure(hairstyles.includes(hairstyle)&&owned(s,hairstyle));
     ensure(outfits.includes(r.dress)&&hair.includes(r.hair)&&mats.includes(r.mat)&&owned(s,r.dress)&&owned(s,r.hair));
-    s.room={dress:r.dress,hair:r.hair,mat:r.mat,theme:themes.includes(r.theme)?r.theme:'room',decoration:!!r.decoration&&owned(s,'garland'),furniture:{}};
+    s.room={dress:r.dress,hairstyle,hair:r.hair,mat:r.mat,theme:themes.includes(r.theme)?r.theme:'room',decoration:!!r.decoration&&owned(s,'garland'),furniture:{}};
     for(const [id,p] of Object.entries(r.furniture)){
       if(has(pieces,id)&&owned(s,id)&&Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100))s.room.furniture[id]=p;
     }
@@ -175,5 +208,5 @@ const Game = (() => {
     });
     return s;
   }
-  return {subjectNames,equipment,pieces,outfits,hair,mats,themes,rewards,owned,kind,copy,day,startRoom,initial,plan,begin,question,validInput,respond,equip,previewGift,claim,restore};
+  return {subjectNames,equipment,pieces,outfits,hairstyles,hair,mats,themes,rewards,studyPrizes,prizes,giftInfo,claimStudy,owned,kind,copy,day,startRoom,initial,plan,begin,question,validInput,respond,equip,previewGift,claim,restore};
 })();

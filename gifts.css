@@ -1,0 +1,112 @@
+/* 単元の星とごほうび */
+.count.has-gifts{position:relative;background:#fff3ca;border-color:#efb853;box-shadow:0 3px #dfaa67}
+.count.has-gifts:after{content:"";position:absolute;right:-4px;top:-5px;width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#eb5471}
+.gift-meter,.gift-track,.star-strip,.gift-title,.gift-title h1,.shelf-head,.try-bar,.gift-balance,.trophy-unlocked,.star-gain,.all-stars{display:flex;align-items:center;gap:10px}
+.gift-meter,.shelf-head,.gift-title,.try-bar{justify-content:space-between}
+.gift-meter{margin:16px 0 14px;padding:9px 14px 11px 20px;border-radius:18px;color:#794820;
+  background:linear-gradient(111deg,#fff5d4,#fffaf0);border:1.6px solid #ebcc90;box-shadow:0 3px #edca872f}
+.study-page .gift-meter+.course-summary{margin-top:0}
+.gift-track{gap:18px}
+.star-strip{gap:3px;flex:none}
+.star-strip i{display:inline-flex;color:#c9a470}
+.star-strip .icon{stroke-width:1.45;fill:#fffef8}
+.star-strip .lit .icon,.all-stars .icon,.star-gain>.icon,.gift-rule .icon{color:#be7519;fill:#ffce41;filter:drop-shadow(0 2px 0 #e7ab544d)}
+.gift-link{padding:8px 15px;gap:7px;font-size:16px;min-height:43px;color:#854320;background:#fffefa;border:1.5px solid #dfb880;border-radius:16px;box-shadow:0 3px #efcd90;white-space:nowrap}
+.gift-link .icon:first-child{color:#bd5740;fill:#ffe79f}
+.gift-meter.ready{background:linear-gradient(112deg,#fff0c0,#fff6e1);border-color:#e9bd60}
+.ready .gift-link{background:linear-gradient(164deg,#ffe587,#ffc950);color:#693119;box-shadow:inset 0 2px #fff3,0 4px #cd873f;border-color:#da9028}
+.ready .gift-link .icon:first-child{fill:#fffbec}
+.gift-news{font-size:17px;color:#955016;line-height:1.6;margin-top:15px}
+.gift-news span{display:block;font-size:16px;color:#a03d64}
+.study-done .gift-meter{margin:9px 0 0}
+.all-stars{gap:5px;white-space:nowrap;color:#874b0e}
+.star-gain{width:fit-content;flex-wrap:wrap;justify-content:center;gap:5px 10px;font-size:16px;margin:12px auto 0;color:#81460f;background:#fff3c9;border:1.5px dashed #e5b254;border-radius:17px;padding:6px 14px}
+.star-gain .icon{margin:0}
+.star-gain .plain{color:#7d3a24;background:#fffcf3;box-shadow:0 2px #e9c482;border-color:#e8bf7f}
+.book .gift-meter{margin:0 0 20px}
+.gift-title{margin:5px 2px 18px}
+.gift-title h1{color:#764677;font-size:clamp(21px,2.45vw,30px)}
+.gift-title h1 .icon{color:#c66651;fill:#ffe7a6}
+.gift-balance{gap:18px}
+.gift-balance b{background:#fff0ce;border:1.5px solid #ebc48d;color:#8b471c;padding:6px 16px;border-radius:19px}
+.gift-picker .edit-main{align-self:center}
+.gift-picker .frame{border-color:#eacb9a}
+.gift-picker .closet{padding:15px}
+.shelf-head{font-size:16px;margin:0 2px 14px}
+.shelf-head span{font-size:14px;background:#f6ecfa;color:#664390;border-radius:50px;padding:4px 12px;white-space:nowrap}
+.try-bar{margin:14px 2px 0;background:#fffefa;border:1.5px solid #e9cda5;box-shadow:0 3px #f1ddc1;border-radius:20px;padding:10px 13px 13px 20px}
+.try-bar small,.try-bar b{display:block;line-height:1.55}
+.try-bar small{color:#975325;font-size:13px}
+.try-bar b{color:#623e68;font-size:20px}
+.try-bar button{padding:12px 20px;font-size:18px;min-height:46px;border-radius:16px}
+.away-note,.gift-rule{text-align:center;font-size:15px;color:#77536a;line-height:1.65;overflow-wrap:anywhere;text-wrap:pretty}
+.away-note{margin:10px auto 0}
+.gift-rule{margin:19px 0 0}
+.gift-rule .icon{margin-right:6px}
+.special-tip{color:#91501f;max-width:50%;text-wrap:balance;font-size:15px}
+.item.collected>.icon{background:#2f8b72}
+.item.study-item>.icon{background:#ffe097;color:#924114;fill:#fff5df;stroke-width:2.3}
+.item.study-item i{opacity:.8}
+.gift-done .done-bar,.trophy-unlocked{flex-wrap:wrap;justify-content:center}
+.gift-stored{margin-top:18px;color:var(--sub);font-size:16px}
+.trophy-unlocked{font-size:17px;color:#734312;margin-top:19px}
+.trophy-unlocked i{height:59px;display:flex}
+.trophy-unlocked .sprite{height:100%}
+@media(min-width:821px){
+ .gift-picker .inventory{max-height:clamp(290px,54svh,530px)}
+ .gift-picker .room-edit{grid-template-columns:minmax(0,1fr) minmax(325px,36%)}
+}
+@media(min-width:821px) and (max-width:1000px){
+ .gift-picker .closet{padding:11px}
+ .shelf-head{font-size:14px}
+ .shelf-head span{font-size:13px}
+}
+@media(max-width:820px){
+ .gift-picker{max-width:630px;margin:0 auto}
+ .gift-picker .edit-main{padding-bottom:14px;border-radius:0 0 20px 20px}
+ .gift-picker .closet{padding:12px}
+ .gift-balance{gap:10px}
+ .gift-balance b{font-size:15px;padding:6px 10px}
+ .gift-track{gap:10px}
+ .gift-title h1{font-size:22px}
+}
+@media(max-width:680px){
+ .gift-title{flex-direction:column;gap:8px;margin-bottom:11px}
+ .gift-picker .try-bar{margin:9px 0 0;border-radius:16px;padding:7px 9px 10px 14px}
+ .try-bar small{font-size:12px}
+ .try-bar b{font-size:16px}
+ .try-bar button{font-size:15px;padding:9px 12px;border-radius:14px;gap:4px}
+ .away-note,.gift-rule{font-size:13px;line-height:1.5}
+ .gift-meter{margin:12px 0;padding:8px 10px 10px;gap:3px;border-radius:16px}
+ .gift-track{flex-direction:column;gap:3px;font-size:13px}
+ .gift-link{padding:8px;min-height:45px;gap:3px;font-size:14px;border-radius:13px}
+ .gift-news{font-size:15px;margin-top:12px}
+ .gift-news span{font-size:14px}
+ .star-strip .icon{width:21px;height:21px}
+ .star-gain{font-size:15px}
+ .gift-done .done-bar{gap:12px}
+ .gift-done .scene{aspect-ratio:1.48;background-size:cover;background-position:52% center}
+ .gift-done .girl{height:85%;left:33%}
+ .gift-stored{font-size:14px}
+ .gift-done .next{font-size:15px;padding:10px 12px}
+ .trophy-unlocked{font-size:14px}
+ .special-tip{font-size:13px}
+}
+@media(max-width:390px){
+ .gift-picker .closet{padding:9px}
+ .gift-meter{padding-inline:6px}
+ .gift-link{font-size:13px;padding:8px 6px}
+ .gift-link .icon:last-child{display:none}
+ .gift-track,.gift-balance b{font-size:12px}
+ .gift-picker .try-bar{padding-left:9px;gap:3px}
+ .try-bar b{font-size:15px}
+ .try-bar button{font-size:14px;padding:7px}
+ .shelf-head{font-size:14px}
+ .shelf-head span{font-size:12px}
+ .star-strip .icon{width:19px;height:19px}
+}
+@media(max-width:820px) and (min-height:510px){
+ .gift-picker .edit-main{position:sticky;max-width:min(100%,68svh)}
+ .gift-picker .inventory{scroll-margin-top:66svh}
+ .gift-picker .item{scroll-margin-top:min(62svh,430px)}
+}

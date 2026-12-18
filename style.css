@@ -3,6 +3,8 @@
   --room:url(assets/room.webp);--dolls:url(assets/dolls.webp);--dolls2:url(assets/dolls2.webp);
   --garden:url(assets/garden.webp);--night:url(assets/night.webp);
   --extras:url(assets/extras.webp);--furniture:url(assets/furniture.webp);--treasures:url(assets/treasures.webp);
+  --dolls3:url(assets/dolls3.webp);--dolls4:url(assets/dolls4.webp);--salon:url(assets/salon.webp);
+  --lounge:url(assets/lounge.webp);--studio:url(assets/studio.webp);--trophy:url(assets/trophy.webp);
   --ink:#513d5a;--text:#513f53;--purple:#7650a8;--sub:#78647d;--deep:#583986;--border:#e8d8df;
   --shadow:0 6px 0 #b4789020,0 10px 24px #825d7c13;
   font-family:"UD Digi Kyokasho N","UD デジタル 教科書体 N","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic","Meiryo",system-ui,sans-serif;
@@ -13,7 +15,9 @@ body,h1,h2,h3,p,ol{margin:0}
 button,select,input{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
 button{border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;line-height:1.45;touch-action:manipulation;transition:transform .15s,background-color .15s,box-shadow .15s,filter .15s}
 button:not(:disabled):active{transform:translateY(2px)}
-@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.025);transform:translateY(-2px)}}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.025)}
+ button:not(:disabled,.option,.item,.object):hover{transform:translateY(-2px)}
+ .item:not(:disabled):hover{border-color:#ab80ce}}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #4298c7;outline-offset:3px}
 button:disabled{opacity:.54;cursor:default}
 body{min-height:100vh;min-height:100svh;
@@ -71,6 +75,11 @@ p{line-height:1.8}
 .theme-night [data-prop="lamp"]{filter:drop-shadow(0 0 9px #fff1ad)}
 .theme-night .garland{filter:drop-shadow(0 1px 6px #fff4b9)}
 .doll>.sprite:first-child{width:100%}
+.sheet-dolls4,.sheet-salon,.sheet-lounge,.sheet-studio{filter:url(#game-alpha)}
+.doll .face-layer{position:absolute;max-width:none;max-height:none}
+.doll .pin{margin-left:var(--pin-offset,0%)}
+.object[data-prop="trophy"]{container-type:inline-size}
+.trophy-plate{position:absolute;left:18%;top:79%;width:64%;height:11%;display:grid;place-items:center;color:#754114;font-size:11cqw;font-weight:900;line-height:1;pointer-events:none}
 .doll .pin{position:absolute;width:16%;top:7.8%;left:59%;transform:rotate(19deg);filter:drop-shadow(0 1px 1px #64423061)}
 .pin.pin-bow,.pin.pin-pink{width:20%;left:58%;top:6.1%}
 .pin.pin-hat{width:60%;top:-9.5%;left:16%;transform:rotate(-12deg)}

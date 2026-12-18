@@ -22,10 +22,30 @@ const Art=(()=>{
     heart:'<path d="M12 21 3 12a6 6 0 0 1 9-8 6 6 0 0 1 9 8Z"/>'
   };
   function icon(name,z=22){return `<svg class="icon" aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`}
-  const sheets={dolls:[1983,793],dolls2:[1983,793],extras:[1254,1254],furniture:[1536,1024],treasures:[1254,1254]};
+  const sheets={dolls:[1983,793],dolls2:[1983,793],dolls3:[1983,793],dolls4:[1983,793],
+    extras:[1254,1254],furniture:[1536,1024],treasures:[1254,1254],salon:[1536,1024],
+    lounge:[1536,1024],studio:[1536,1024],trophy:[1254,1254]};
   const frames={};
   function set(sheet,name,x,y,w,h){frames[name]=[sheet,x,y,w,h]}
-  Game.outfits.forEach((id,i)=>set(i>3?'dolls2':'dolls',id,[24,520,1004,1492][i%4],4,484,788));
+  Game.outfits.forEach((id,i)=>set(['dolls','dolls2','dolls3','dolls4'][Math.floor(i/4)],id,[24,520,1004,1492][i%4],4,484,788));
+  // 首の位置は服ごとに少しずつ異なる。元のボブは服の絵をそのまま表示する。
+  const necks=[257,247,252,251,257,247,251,251,257,247,252,253,255,254,266,273];
+  set('dolls','bob',104,16,305,213);
+  // 顔の絵の切り出し範囲と、あごの下の合わせ位置（元画像の座標）。
+  const heads={
+    pony:[7,15,519,427,368,388],buns:[550,35,447,391,839,388],braids:[1090,50,407,447,1324,388],
+    twins:[4,553,542,404,325,890],straight:[566,550,433,448,818,890],pixie:[1066,549,420,358,1344,890]
+  };
+  for(const [id,[x,y,w,h]] of Object.entries(heads))set('salon',id,x,y,w,h);
+  [
+    ['bed',35,34,460,440],['desk',544,5,435,471],['shell',1010,42,515,420],
+    ['shelf',86,478,354,540],['vanity',544,478,433,536],['drawers',1045,478,452,538]
+  ].forEach(p=>set('lounge',...p));
+  [
+    ['easel',59,5,392,501],['record',572,26,381,472],['catbox',1076,20,394,472],
+    ['fish',59,522,403,492],['tent',508,514,493,496],['kitchen',1051,519,433,495]
+  ].forEach(p=>set('studio',...p));
+  set('trophy','trophy',116,13,1020,1228);
   const pieces=[
     ['table',44,8,456,494],['chair',579,15,324,478],['bear',1092,39,357,444],
     ['tree',75,524,397,489],['lamp',580,517,312,499],['books',1036,576,438,410]
@@ -43,9 +63,9 @@ const Art=(()=>{
   ].forEach(p=>set('treasures',...p));
   set('extras','chair2',847,777,372,438);
   const ratio=id=>frames[id][3]/frames[id][4];
-  function sprite(id,cls=''){
+  function sprite(id,cls='',extra=''){
     const [sheet,x,y,w,h]=frames[id], [W,H]=sheets[sheet];
-    return `<span aria-hidden="true" class="sprite ${cls} sheet-${sheet}" style="--ratio:${w/h};aspect-ratio:${w}/${h};background-image:var(--${sheet});background-size:${100*W/w}% ${100*H/h}%;background-position:${100*x/(W-w)}% ${100*y/(H-h)}%"></span>`
+    return `<span aria-hidden="true" class="sprite ${cls} sheet-${sheet}" style="--ratio:${w/h};aspect-ratio:${w}/${h};background-image:var(--${sheet});background-size:${100*W/w}% ${100*H/h}%;background-position:${100*x/(W-w)}% ${100*y/(H-h)}%;${extra}"></span>`
   }
   const logo=`<svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><g stroke="#754E82" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"><path d="M9 26v21q0 3 3 3h32q3 0 3-3V26L28 9Z" fill="#FFFAEE"/><path d="M8 29C3 32 0 26 4 22L24 5q4-4 8 0l20 17c4 4 1 10-4 7L28 12Z" fill="#D4B0EC"/><path d="M20 50V39a8 8 0 0 1 16 0v11" fill="#F5A1AB"/><path d="M40 1l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#FFCD5B"/></g><circle cx="31.4" cy="42" r="1.5" fill="white"/><circle cx="17" cy="27" r="3" fill="#FFD878"/></svg>`;
   function garland(){
@@ -56,8 +76,22 @@ const Art=(()=>{
     const [light,dark,rim]=({lilac:['#efddfd','#b094c3','#eed2db'],peach:['#ffddd3','#d3797b','#f9c0a7'],leaf:['#cef1d4','#6aa291','#99d0b1']})[name];
     return `<svg aria-hidden="true" class="rug" viewBox="0 0 600 200"><ellipse cx="300" cy="100" rx="296" ry="97" fill="${rim}" stroke="#fcead3" stroke-width="6" stroke-dasharray="3 3"/><ellipse cx="300" cy="100" rx="285" ry="91" fill="${light}" stroke="#fffaed" stroke-width="4"/><ellipse cx="300" cy="100" rx="256" ry="74" stroke="${dark}" fill="none" stroke-width="2"/><ellipse cx="300" cy="100" rx="249" ry="69" stroke="white" stroke-width="3" fill="none" stroke-dasharray="6 7"/>${Array.from({length:34},(_,j)=>{let a=Math.PI*j/17;return `<g transform="translate(${300+269*Math.cos(a)},${100+83*Math.sin(a)})"><ellipse rx="5.5" ry="4.2" fill="${dark}"/><circle r="2" fill="#fff7b2"/></g>`}).join('')}</svg>`;
   }
+  function layered(dress,cut){
+    const neck=necks[Game.outfits.indexOf(dress)], [x,y,w,,cx,cy]=heads[cut];
+    const scale=.60,collar={raincoat:222,snow:218,forest:219,sailor:220,sakura:220,kitten:222}[dress]||226;
+    const contour=[[0,239],[-77,235],[-54,collar+5],[-23,collar],[-16,219],[-16,198],
+      [16,198],[16,219],[26,collar],[55,collar+4],[87,235],[0,239]];
+    const edge=contour.map(([offset,v],i)=>{
+      const u=i===0?0:i===contour.length-1?484:neck+offset;
+      return `${u/484*100}% ${v/788*100}%`;
+    }).join(',');
+    const face=`left:${(neck-(cx-x)*scale)/484*100}%;top:${(212-(cy-y)*scale)/788*100}%;width:${w*scale/484*100}%`;
+    return sprite(dress,'outfit-layer',`clip-path:polygon(${edge},100% 100%,0 100%)`)+sprite(cut,'face-layer',face);
+  }
   function doll(room){
-    return `<span class="doll ${['hat','tiara','beret'].includes(room.hair)?'hatted':''}">${sprite(room.dress)}${room.hair==='none'?'':sprite(room.hair,'pin pin-'+room.hair)}</span>`
+    const cut=room.hairstyle||'bob',dressed=cut==='bob'?sprite(room.dress):layered(room.dress,cut);
+    const shift=(necks[Game.outfits.indexOf(room.dress)]-252)/484*100;
+    return `<span class="doll cut-${cut} ${['hat','tiara','beret'].includes(room.hair)?'hatted':''}" style="--pin-offset:${shift}%">${dressed}${room.hair==='none'?'':sprite(room.hair,'pin pin-'+room.hair)}</span>`
   }
   function tile(id){
     if(Game.themes.includes(id))return `<span aria-hidden="true" class="swatch" style="background-image:var(--${id})"></span>`;
@@ -67,10 +101,11 @@ const Art=(()=>{
     return sprite(id,Game.outfits.includes(id)?'mini-dress':'');
   }
   const style=(id,x,y)=>`left:${x}%;top:${y}%;width:${Game.pieces[id][2]}%;z-index:${Math.round(y*10)};`;
-  function room(r,edit=false,picked='',home=false){
+  function room(r,edit=false,picked='',home=false,stars=0){
     const floor=Object.entries(r.furniture).map(([id,[x,y]])=>{
       const tag=edit?'button':'span';
-      return `<${tag} ${edit?`aria-label="${Game.equipment[id]}をうごかす" aria-pressed="${picked===id}"`:''} class="object ${picked===id?'picked':''}" data-prop="${id}" style="${style(id,x,y)}">${sprite(id)}</${tag}>`
+      const plate=id==='trophy'?`<span class="trophy-plate" aria-label="星 ${stars}こ">${stars.toLocaleString('ja-JP')}</span>`:'';
+      return `<${tag} ${edit?`aria-label="${Game.equipment[id]}をうごかす" aria-pressed="${picked===id}"`:''} class="object ${picked===id?'picked':''}" data-prop="${id}" style="${style(id,x,y)}">${sprite(id)}${plate}</${tag}>`
     }).join('');
     return `<div class="scene ${edit?'editing':''} theme-${r.theme}" style="background-image:var(--${r.theme})" role="group" aria-label="わたしのへや">
        ${r.decoration?`<span class="window-stars">${garland()}</span>`:''}

@@ -9,6 +9,14 @@ const Study=(()=>{
   const keyFor=(grade,subject,id)=>id||grade+'-mix-'+subject;
   const key=(s,id)=>keyFor(s.grade,s.subject,id);
   const needs=stat=>!!stat&&stat.status!=='solo';
+  const perGift=5;
+  const stars=s=>Object.values(s.stats).reduce((n,x)=>n+x.correct,0);
+  const cleared=(s,u)=>u.questions.every(q=>s.stats[q.id]?.correct);
+  // 既存の正解も復習の正解も含めて数える。別の残高は保存しない。
+  function earnings(s){
+    const correct=stars(s),bonus=units.filter(u=>cleared(s,u)).length;
+    return {correct,bonus,earned:Math.floor(correct/perGift)+bonus,progress:correct%perGift};
+  }
   // 復習では前回の位置で答えを覚えてしまわないよう、表示だけを循環させる。
   function order(s,q){
     const n=q.choices.length,shift=(s.stats[q.id]?.count||0)%n;
@@ -91,6 +99,9 @@ const Study=(()=>{
     if(t.status==='skip')return;
     s.stats[k]={count:(x?.count||0)+1,correct:(x?.correct||0)+Number(correct),solo:(x?.solo||0)+Number(solo),
       status:t.status,last:++s.turn};
+    // まとめ画面のメッセージ用の印。実際の受取可否には使わない。
+    if(correct&&stars(s)%perGift===0)t.milestone=true;
+    if(correct&&!x?.correct&&cleared(s,byId[bank[k].unitId]))t.firstClear=true;
     s.log.unshift({qid:k,day,status:t.status,previous:x?.status||''});
     s.log.length=Math.min(120,s.log.length);
   }
@@ -133,6 +144,10 @@ const Study=(()=>{
         const out={qid:t.qid,status:t.status,tries:t.tries,hint:!!t.hint,value:''};
         if(t.hintOpen)out.hintOpen=true;
         if(t.optionsOpen)out.optionsOpen=true;
+        if(t.status==='solo'||t.status==='help'){
+          if(t.milestone)out.milestone=true;
+          if(t.firstClear)out.firstClear=true;
+        }
         if(typeof t.value==='string'&&(valid(out,t.value)||(!q.choices&&/^\d{1,5}\.$/.test(t.value))))out.value=t.value;
         if(typeof t.miss==='string'&&valid(out,t.miss))out.miss=t.miss;
         return out;
@@ -143,5 +158,5 @@ const Study=(()=>{
     s.current=raw.current;
     return s;
   }
-  return {initial,active,list,key,needs,order,counts,choose,begin,resume,discard,record,advance,retry,restore};
+  return {initial,active,list,key,needs,order,counts,choose,begin,resume,discard,record,advance,retry,restore,earnings,perGift};
 })();

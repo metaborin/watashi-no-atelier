@@ -1,5 +1,5 @@
 // 単元の選択画面と結果。問題の正誤・順序は Study と Game に集約。
-function StudyView({btn,icon,sub,readText}){
+function StudyView({btn,icon,sub,readText,giftBar}){
   const {units,byId,bank}=Lessons;
   const {list,counts,key,needs}=Study;
   const withIcon=(paths,cls='')=>`<svg aria-hidden="true" viewBox="0 0 64 64" class="course-icon ${cls}" stroke="#604d65" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -41,6 +41,7 @@ function StudyView({btn,icon,sub,readText}){
         <div class="tabs grade-select" role="group" aria-label="学年">${[3,4].map(g=>btn('studyGrade',g+'年生',s.grade===g?'on':'',g,`aria-pressed="${s.grade===g}"`)).join('')}</div>
       </div>
       ${subjectsBar(s)}
+      ${giftBar()}
       <div class="course-summary">
         <div><b>${s.grade}年生の${s.subject}</b>${course.length?`<span>${flower(22)} ${countFlowers(s,course)} / ${course.length} 単元クリア</span>`:''}</div>
         ${course.length?`<div class="mix-actions">
@@ -54,7 +55,7 @@ function StudyView({btn,icon,sub,readText}){
         <small id="found" role="status">${course.length} 単元</small></div>
         <div class="groups">${groups.map(g=>`<section class="unit-group"><h2>${g}</h2><div class="unit-grid">${course.filter(u=>u.group===g).map(u=>card(s,u,ordered.indexOf(u))).join('')}</div></section>`).join('')}</div>
         <p class="nothing" hidden>見つからなかったよ。べつの 言葉で さがしてね。</p>
-        <p class="unit-help">${flower(21)} その単元の 全問に 正解すると、お花が さくよ。ヒントを 見ても だいじょうぶ。</p>
+        <p class="unit-help">${flower(21)} 全問に 正解で お花が さくよ。はじめて さいたら ごほうび もう１つ！ ヒントを 見ても だいじょうぶ。</p>
       `:'<p class="nothing">お休み中だよ。「おうちの方」の 学習の設定を 見てもらおう。</p>'}
     </section>`;
   }
@@ -129,19 +130,23 @@ function StudyView({btn,icon,sub,readText}){
       <h2>${clear?'単元クリア！ お花が さいたよ':kinds.length===solo?'ぜんぶ ひとりで できたね！':kinds.length+'もん おつかれさま！'}</h2>
       <div class="scoreboard"><div><b>${solo}</b>ひとりで 正解</div><div><b>${help}</b>ヒント・とき直し</div><div><b>${kinds.length-solo-help}</b>答えを 見た</div></div>
       <div class="progress-label">${u?'この単元':'この教科'}で ${c.done} / ${c.total} もんに 取り組んだよ</div>${progress(c)}
+      ${giftBar(r)}
       ${activity(u||lastUnit)}
       <div class="more-actions">${again?btn('endReview',icon('undo',18)+'今の ふくしゅう '+again+'もん','primary'):''}
       ${btn('morePractice',u&&c.done===c.total?'もう一度 れんしゅう':'つづけて れんしゅう',again?'plain':'primary')}
       ${btn('catalog',icon('book',20)+'単元をえらぶ','plain')}</div>
       </section>`;
   }
-  function parent(s,statusLabels){
+  function parent(s,statusLabels,gifts){
     const total=counts(s,units),all=Object.values(s.stats),recent=s.log.slice(0,10);
     return `<h3>教科・単元の練習</h3><div class="stats">
       <div><b>${countFlowers(s,units)} / ${units.length}</b>単元クリア</div>
       <div><b>${all.reduce((v,x)=>v+x.count,0)}問</b>延べ学習数</div>
       <div><b>${total.review}問</b>復習候補</div></div>
       <p class="fine">${total.total}問中 ${total.done}問に取り組み、${total.correct}問で正解しました。ヒントや解説を見た問題は、ひとりで解けるまで復習候補に残ります。</p>
+      <h3>単元のごほうび</h3>
+      <p>星 ${gifts.correct.toLocaleString('ja-JP')}個　受け取り済み ${gifts.used} / ${gifts.total}個　受け取れる数 ${gifts.available}個</p>
+      <p class="fine">復習やヒントを使った正解を含め、１問正解で星１個です。答えを見ただけでは増えません。星${Study.perGift}個ごとに１つ、各単元の全問に初めて正解したときにもう１つ選べます。全${gifts.total}個を集めると、星の累計がわかるトロフィーを飾れます。</p>
       ${[3,4].map(g=>`<details><summary>${g}年生の教科別の進み具合</summary>
         ${subjects.map(subj=>{
           const course=units.filter(u=>u.grade===g&&u.subject===subj);
