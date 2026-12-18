@@ -14,7 +14,7 @@
 
 ### インターネットなしで遊ぶ
 
-パソコンで[１ファイル版をダウンロード](https://github.com/metaborin/watashi-no-atelier/raw/refs/heads/main/わたしのアトリエ.html)し、保存した「わたしのアトリエ.html」をダブルクリックしてください。Windowsでは Edge または Chrome で開けます。
+パソコンで[公開ページ](https://metaborin.github.io/watashi-no-atelier/)を開き、「おうちの方 → 保存と移行 → オフライン版をダウンロード」を選びます。保存した「わたしのアトリエ.html」をダブルクリックすると、次からはインターネットなしで遊べます。Windowsでは Edge または Chrome で開けます。
 
 ## 最初の遊び方
 

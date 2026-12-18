@@ -325,7 +325,10 @@
        <p>公開ページとダウンロード版は別々に記録されます。別の端末へ移る前やブラウザのデータを消す前に、記録を書き出してください。</p>
        ${btn('export',icon('save')+'記録を書き出す','primary data-btn')}
        <h3>別の記録を使う</h3><p>書き出した JSON ファイルを選んでください。読み込む前に確認できます。</p>
-       <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>`;
+       <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
+       ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
+       <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }

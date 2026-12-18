@@ -263,6 +263,7 @@ body:has(dialog[open]){overflow:hidden}
 .parents h3{margin:22px 0 10px;font-size:18px}
 .parents .tabs button{font-size:16px}
 .parents .data-btn{font-size:16px;margin:10px 0 5px}
+.parents .offline-link{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;text-align:center;padding:13px 16px}
 .parents p{font-size:15px}
 .stats{display:flex;text-align:center;gap:6px;margin:13px 0}
 .stats div{font-size:13px;flex:1;background:#fbefdd;border-radius:14px;padding:12px 2px}
