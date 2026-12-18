@@ -39,9 +39,9 @@ const Game = (() => {
   const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow','overalls','sakura','baker','mermaid','raincoat','kitten','apple','petal'];
   outfits.push(...StarShop.categories.dress,...Weekly.categories.dress,...Monthly.categories.dress,...Annual.categories.dress,...CrownShop.categories.dress);
   const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle,...Weekly.categories.hairstyle,...Monthly.categories.hairstyle,...Annual.categories.hairstyle,...CrownShop.categories.hairstyle];
-  const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries'];
-  const mats=['lilac','peach','leaf','none'];
-  const themes=['room','garden','night'];
+  const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries',...CrownShop.categories.hair];
+  const mats=['lilac','peach','leaf','none',...CrownShop.categories.mat];
+  const themes=['room','garden','night',...CrownShop.categories.theme];
   const rewards=Object.fromEntries(stories.flatMap(s=>s.prizes.map(p=>[p,s.id])));
   const studyPrizes={
     dress:['sakura','baker','mermaid','raincoat','kitten','apple','petal'],
@@ -49,7 +49,7 @@ const Game = (() => {
     furniture:['bed','desk','shell','shelf','vanity','drawers','record','catbox','fish','tent','kitchen']
   };
   const prizes=Object.values(studyPrizes).flat();
-  const kind=id=>outfits.includes(id)?'dress':hairstyles.includes(id)?'hairstyle':hair.includes(id)?'hair':id==='garland'?'decoration':mats.includes(id)?'mat':'furniture';
+  const kind=id=>outfits.includes(id)?'dress':hairstyles.includes(id)?'hairstyle':hair.includes(id)?'hair':id==='garland'?'decoration':mats.includes(id)?'mat':themes.includes(id)?'theme':'furniture';
   function owned(s,id){
     if(!Object.hasOwn(equipment,id))return false;
     if(Weekly.has(id))return s.weekly.claimed.includes(id);
@@ -212,7 +212,9 @@ const Game = (() => {
     const r=d.room,hairstyle=r.hairstyle??'bob';
     ensure(hairstyles.includes(hairstyle)&&owned(s,hairstyle));
     ensure(outfits.includes(r.dress)&&hair.includes(r.hair)&&mats.includes(r.mat)&&owned(s,r.dress)&&owned(s,r.hair));
-    s.room={dress:r.dress,hairstyle,hair:r.hair,mat:r.mat,theme:themes.includes(r.theme)?r.theme:'room',decoration:!!r.decoration&&owned(s,'garland'),furniture:{}};
+    const theme=themes.includes(r.theme)?r.theme:'room';
+    ensure(owned(s,theme)&&owned(s,r.mat));
+    s.room={dress:r.dress,hairstyle,hair:r.hair,mat:r.mat,theme,decoration:!!r.decoration&&owned(s,'garland'),furniture:{}};
     for(const [id,p] of Object.entries(r.furniture)){
       if(has(pieces,id)&&owned(s,id)&&Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100))s.room.furniture[id]=p;
     }

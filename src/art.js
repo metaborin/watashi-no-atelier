@@ -17,6 +17,7 @@ const Art=(()=>{
     trash:'<path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7"/>',
     move:'<path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/>',
     delete:'<path d="M9 5h12v14H9l-7-7Zm3 4 6 6m-6 0 6-6"/>',
+    zoom:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>',
     info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9.2v.3"/>',
     save:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
     heart:'<path d="M12 21 3 12a6 6 0 0 1 9-8 6 6 0 0 1 9 8Z"/>',
@@ -40,6 +41,7 @@ const Art=(()=>{
     dolls11:[1983,793],dolls12:[1983,793],dolls13:[1983,793],salon6:[1536,1024],salon7:[1536,1024],
     seasonfirst:[1536,1024],seasonlast:[1536,1024],yearbook:[1254,1254],
     dolls14:[1983,793],crownhair:[1254,1254],crownroom:[1254,1254],
+    crownpins:[1254,1254],crownmats:[1254,1254],
     patisserie:[1536,1024],hobbies:[1536,1024],storybook:[1536,1024],
     extras:[1254,1254],furniture:[1536,1024],treasures:[1254,1254],salon:[1536,1024],
     lounge:[1536,1024],studio:[1536,1024],trophy:[1254,1254]};
@@ -126,6 +128,10 @@ const Art=(()=>{
   });
   const crownFurniture=[[85,1,474,586],[663,15,517,581],[52,594,530,648],[636,617,571,608]];
   CrownShop.categories.furniture.forEach((id,i)=>set('crownroom',id,...crownFurniture[i]));
+  const crownPins=[[34,134,576,341],[646,113,574,419],[37,722,562,402],[625,728,609,335]];
+  const crownMats=[[3,37,1244,272],[1,341,1247,282],[0,646,1250,300],[2,960,1244,282]];
+  CrownShop.categories.hair.forEach((id,i)=>set('crownpins',id,...crownPins[i]));
+  CrownShop.categories.mat.forEach((id,i)=>set('crownmats',id,...crownMats[i]));
   const furnishingFrames=[
     [56,20,404,463],[524,90,488,345],[1091,10,365,468],
     [11,537,496,470],[524,505,486,499],[1047,511,481,502],
@@ -178,6 +184,7 @@ const Art=(()=>{
   }
   function mat(name){
     if(name==='none')return '';
+    if(CrownShop.has(name))return sprite(name,'rug');
     const [light,dark,rim]=({lilac:['#efddfd','#b094c3','#eed2db'],peach:['#ffddd3','#d3797b','#f9c0a7'],leaf:['#cef1d4','#6aa291','#99d0b1']})[name];
     return `<svg aria-hidden="true" class="rug" viewBox="0 0 600 200"><ellipse cx="300" cy="100" rx="296" ry="97" fill="${rim}" stroke="#fcead3" stroke-width="6" stroke-dasharray="3 3"/><ellipse cx="300" cy="100" rx="285" ry="91" fill="${light}" stroke="#fffaed" stroke-width="4"/><ellipse cx="300" cy="100" rx="256" ry="74" stroke="${dark}" fill="none" stroke-width="2"/><ellipse cx="300" cy="100" rx="249" ry="69" stroke="white" stroke-width="3" fill="none" stroke-dasharray="6 7"/>${Array.from({length:34},(_,j)=>{let a=Math.PI*j/17;return `<g transform="translate(${300+269*Math.cos(a)},${100+83*Math.sin(a)})"><ellipse rx="5.5" ry="4.2" fill="${dark}"/><circle r="2" fill="#fff7b2"/></g>`}).join('')}</svg>`;
   }
@@ -218,7 +225,7 @@ const Art=(()=>{
     }).join('');
     return `<div class="scene ${edit?'editing':''} theme-${r.theme}" style="background-image:var(--${r.theme})" role="group" aria-label="わたしのへや">
        ${r.decoration?`<span class="window-stars">${garland()}</span>`:''}
-       <div class="carpet">${mat(r.mat)}</div>${floor}
+       <div class="carpet${CrownShop.has(r.mat)?' royal-rug':''}">${mat(r.mat)}</div>${floor}
        <div class="girl">${doll(r)}</div>
        ${home?`<button class="hit change" data-do="dress" aria-label="服をえらぶ"></button><button class="hit furnish" data-do="decorate" aria-label="家具をうごかす"></button>`:''}
        ${edit?'':[[26,28,1],[48,18,0.7],[52,59,0.72],[24,62,0.9],[83,13,.65],[91,37,0.6]].map(([x,y,k],i)=>`<i class="glint" style="left:${x}%;top:${y}%;--s:${k};animation-delay:-${i*1.23}s"></i>`).join('')}

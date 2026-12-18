@@ -206,3 +206,91 @@ body[data-view=crown] .header{margin-bottom:6px}
  .crown-good b{letter-spacing:-.07em}
  .crown-link>.icon{display:none}
 }
+/* おへやセット。背景だけを替えても、動かした家具の位置は変えない。 */
+:root{--coralhall:url(assets/coralhall.webp);--moonhall:url(assets/moonhall.webp);
+  --berrycafe:url(assets/berrycafe.webp);--leafloft:url(assets/leafloft.webp);
+  --crownpins:url(assets/crownpins.webp);--crownmats:url(assets/crownmats.webp)}
+.sheet-crownpins,.sheet-crownmats{filter:url(#game-alpha)}
+.scene .royal-rug{left:18%;width:64%;bottom:1.6%;opacity:1}
+.dress-up .royal-rug{left:7%;width:86%}
+.doll .pin.sheet-crownpins{width:23%;left:49.5%;top:4.5%;transform:rotate(15deg);filter:url(#game-alpha) drop-shadow(0 1px 1px #65423055)}
+.doll .pin.pin-notebow{width:21.5%;top:3.7%;left:50.5%}
+.doll .pin.pin-wingclip{width:25%;left:48.5%}
+.doll .pin.pin-jamclip{width:21.5%;top:4%;left:50.5%}
+.crown-good .swatch,.crown-basket .swatch,.crown-details .swatch,.item .swatch{display:block;aspect-ratio:2;border-radius:9px;max-height:100%;background-position:center}
+.crown-good .swatch,.crown-basket .swatch,.crown-details .swatch{background-size:100% 100%}
+.crown-good .sheet-crownmats,.crown-basket .sheet-crownmats,.item i>.sheet-crownmats{transform:scaleY(1.34)}
+/* 売り場の切り替え。右側は集めた品の数。 */
+.crown-depts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.crown-dept{--edge:#9e5382;--tint:#fce4ef;--ink:#75385a;position:relative;min-height:57px;gap:14px;padding:5px 18px 6px;color:var(--ink);background:#fffdfb;border:1.5px solid #eed9cc;border-radius:18px;box-shadow:0 3px #f2dfd4;font-size:18px}
+.crown-dept.decor{--edge:#358881;--tint:#d9f3ed;--ink:#165c54}
+.crown-dept[aria-pressed=true]{border-color:var(--edge);background:var(--tint);box-shadow:0 3px var(--edge),inset 0 0 0 1px var(--edge)}
+.crown-dept[aria-pressed=true]:after{content:"";position:absolute;bottom:-11px;left:calc(50% - 9px);border:9px solid transparent;border-top:9px solid var(--edge);border-bottom:none}
+.crown-dept>span{text-align:left;line-height:1.4}
+.crown-dept small{display:block;font-size:13px}
+.crown-dept strong,.crown-dept small{white-space:nowrap}
+.crown-dept i{display:flex;align-items:center;justify-content:center;width:63px;height:47px}
+.crown-dept .sprite{height:100%}
+.crown-dept .swatch{border-radius:11px;aspect-ratio:1.5;background-position:right center}
+.crown-dept b{display:flex;align-items:center;gap:3px;border-radius:15px;padding:3px 10px;background:var(--tint);white-space:nowrap;font-size:15px}
+.crown-dept[aria-pressed=true] b{background:white}
+.crown-dept b .icon{color:var(--edge)}
+.crown-dept b.saved .icon{color:#b34468;fill:#fb879f}
+/* 家具で隠れる模様や顔まわりを確かめる */
+.crown-fitting .frame:has(.crown-zoom):after{display:none}
+.crown-zoom{position:absolute;left:17px;top:16px;background:#fffdf4f2;color:#6c457b;gap:4px;border:1.5px solid #c49fcb;box-shadow:0 2px #b47a9852;border-radius:20px;padding:6px 12px;min-height:37px;font-size:14px}
+.crown-detail-dlg{width:min(94vw,620px);max-height:94svh}
+.crown-details{text-align:center}
+.crown-details figure{margin:0 auto 10px}
+.crown-details figcaption{font-size:16px;color:#633e62;line-height:1.7}
+.crown-details rt{font-size:.58em}
+.crown-details .swatch{width:min(100%,60svh);margin:auto;border-radius:16px}
+.crown-details .rug{width:min(96%,58svh);margin:0 auto 4px;filter:url(#game-alpha) drop-shadow(0 2px 1px #62322244)}
+.crown-pin-detail{display:flex;align-items:center;justify-content:center;gap:12%;margin:0 auto 6px}
+.crown-portrait{position:relative;overflow:hidden;width:min(42%,20svh);aspect-ratio:1.35;border-radius:20px;background:#fce2d6}
+.crown-portrait .doll{width:133%;left:-17%;top:10%;bottom:auto}
+.crown-portrait .doll.cut-topknot:not(.hatted){width:116%;left:-8%}
+@media(min-width:841px) and (max-width:999px){
+ .crown-dept{padding-inline:9px;gap:8px}
+ .crown-dept i{width:52px}
+}
+.crown-pin-detail>.sprite{width:min(35%,20svh)}
+@media(min-width:1000px){
+ body[data-view=crown] .header{margin-bottom:0}
+ .crown-top{margin-top:0;margin-bottom:10px}
+ .crown-dept>span{display:flex;gap:11px;align-items:center}
+ .crown-dept>span small{font-size:14px}
+ .crown-dept{padding-inline:13px;gap:11px}
+ .crown-dept i{width:55px;height:42px}
+}
+@media(max-width:840px){
+ .crown-depts{gap:9px;margin:8px 0 14px}
+ .crown-dept{gap:6px;padding:5px 6px;font-size:16px;min-height:53px}
+ .crown-dept i{width:40px;height:37px}
+ .crown-dept small{font-size:12px}
+ .crown-dept b{font-size:13px;padding-inline:6px}
+}
+@media(max-width:550px){
+ .crown-depts{gap:6px}
+ .crown-dept{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 4px;font-size:14px;border-radius:14px;padding:5px 2px}
+ .crown-dept>span{display:contents}
+ .crown-dept strong{grid-row:1;grid-column:1}
+ .crown-dept i{display:none}
+ .crown-dept b{grid-column:2;grid-row:1;font-size:12px;padding:2px 5px;gap:1px}
+ .crown-dept small{grid-column:1/-1;grid-row:2;letter-spacing:-.04em}
+ .crown-dept b .icon{width:12px;height:12px}
+ .crown-zoom{top:9px;left:9px;font-size:12px;gap:2px;min-height:32px;padding:4px 6px}
+ .crown-zoom .icon{width:15px}
+ .crown-portrait{border-radius:14px}
+ .crown-details figcaption{font-size:14px}
+ .crown-good .swatch,.crown-basket .swatch{border-radius:6px}
+}
+@media(max-width:389px){
+ .crown-dept{font-size:13px;gap:0 2px}
+ .crown-dept .dept-suffix{display:none}
+ .crown-zoom{font-size:11px;padding-inline:4px;top:7px;left:7px}
+ .crown-dept small{font-size:clamp(10px,3.1vw,12px);letter-spacing:-.06em}
+ .crown-dept b{font-size:11px;padding-inline:4px}
+ .crown-dept b .icon{width:11px}
+ .crown-depts{margin-bottom:12px}
+}

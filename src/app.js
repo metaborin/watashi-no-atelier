@@ -24,7 +24,7 @@
   let setIndex=0,setChoice='',yearRound=0,setFrom={view:'home',y:0,shelf:0};
   const setBackText=()=>({crown:'王冠のお店へ',monthly:'今月にもどる',annual:'年間にもどる',study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',
     learn:'お話にもどる',edit:dressing()?'きせかえへ':'もようがえへ',daily:'今日にもどる',home:'へやにもどる'})[setFrom.view]||'へやにもどる';
-  let crownPick=[],crownOther=[],crownMine=false,crownFrom={view:'home',y:0,shelf:0};
+  let crownPick=[],crownMemory={},crownMine=false,crownFrom={view:'home',y:0,shelf:0};
   const atCrown=()=>screen==='crown'||screen==='crownDone';
   const crownBackText=()=>({annual:'年間にもどる',shop:'星のお店へ',edit:dressing()?'きせかえへ':'もようがえへ'})[crownFrom.view]||'へやにもどる';
   let product='',onlyAffordable=false,shopFrom={view:'home',y:0,shelf:0};
@@ -355,17 +355,25 @@
     else{giftBack();sound('wear');say(item(giftChoice)+'を つかったよ！')}
   }
   // 王冠のお店では、３点をまとめて確認してから、持ち物と部屋を一度に保存する。
-  function resetCrown(id){
-    crownOther=[];crownMine=C.wallet(state).full;
-    crownPick=C.first(state,crownMine,id);
+  const crownGroup=()=>C.groupOf(crownPick[0]);
+  function resetCrown(id,group=C.groupOf(id)||C.preferred(state)){
+    crownMemory={};
+    crownMine=C.full(state,group);
+    crownPick=C.first(state,crownMine,id,group);
   }
-  function openCrown(id){
-    if(screen==='annual'&&setFrom.view==='crown')return setBack();
+  function openCrown(id,group){
+    if(screen==='annual'&&setFrom.view==='crown'){
+      setBack();
+      if(group)switchCrown(group);
+      return;
+    }
     if(!atCrown()){
       const view=['edit','annual','shop'].includes(screen)?screen:'home';
       crownFrom={view,y:window.scrollY,shelf:$('.inventory')?.scrollTop||0};
+    }else if(screen==='crownDone'&&!group&&!C.full(state,crownGroup())){
+      group=crownGroup();
     }
-    resetCrown(id);
+    resetCrown(id,group);
     show('crown');
   }
   function crownBack(){
@@ -375,17 +383,27 @@
   }
   function crownSelect(ids,mine,focus){
     if(screen!=='crown'||!C.matches(state,ids,mine))return;
-    if(mine!==crownMine)crownOther=crownPick;
+    // 売り場と「お店の品／もってる品」を切り替えても選びかけの３点を残す。
+    const memory=crownMemory[crownGroup()]??={};
+    memory.mine=crownMine;
+    memory[crownMine?'owned':'stock']=crownPick;
     crownPick=[...ids];crownMine=mine;
     show('crown',!!modal.open);
     if(focus)$(focus)?.focus({preventScroll:true});
     sound('wear');
   }
+  function switchCrown(group,mode){
+    if(!C.groups.includes(group))return;
+    const memory=crownMemory[group],mine=mode===undefined?(memory?.mine??C.full(state,group)):mode==='mine';
+    if(group===crownGroup()&&mine===crownMine)return;
+    const ids=memory?.[mine?'owned':'stock']||C.first(state,mine,'',group);
+    crownSelect(ids,mine,mode?'.crown-modes .on':'.crown-dept[aria-pressed="true"]');
+  }
   function crownWish(){
     if(screen!=='crown'||crownMine||syncRecord()||!C.target(state,crownPick))return;
     save();show('crown',false);
     $('.crown-wish').focus({preventScroll:true});
-    say(state.crownShop.wish.length?'ほしいセットを おぼえたよ！':'ほしいものから はずしたよ');
+    say(C.wish(state,crownGroup()).length?'ほしいセットを おぼえたよ！':'ほしいものから はずしたよ');
   }
   function crownCheckout(){
     if(screen!=='crown'||crownMine||syncRecord()||!C.matches(state,crownPick,false)||!C.wallet(state).balance)return;
@@ -400,7 +418,7 @@
     const from=crownFrom.view==='annual'?(setFrom.previous||setFrom):crownFrom.view==='shop'?shopFrom:crownFrom;
     if(from.view==='edit'){
       record(before);
-      activeProp=section==='furniture'?crownPick[2]:'';
+      activeProp=section==='furniture'&&G.pieces[crownPick[2]]?crownPick[2]:'';
     }else save();
     if(buy){show('crownDone');sound('prize');burst()}
     else{crownBack();sound('wear');say('３点を つかったよ！')}
@@ -417,7 +435,11 @@
     state=next;lastRecord=raw;
     activeProp='';undo=[];onlyAffordable=false;
     const atShop=screen==='shop'||screen==='shopDone';
-    if(atCrown()){crownFrom={view:'home',y:0,shelf:0};resetCrown()}
+    if(atCrown()){
+      crownFrom={view:'home',y:0,shelf:0};
+      const group=crownGroup();
+      resetCrown('',C.full(state,group)?C.preferred(state):group);
+    }
     if(atShop)shopFrom={view:shopFrom.view==='study'?'study':'home',y:0,shelf:0};
     if(screen==='daily')dailyFrom='home';
     if(setPages[screen])setFrom={view:'home',y:0,shelf:0};
@@ -626,7 +648,7 @@
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=9" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=10" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }
@@ -867,12 +889,10 @@
     crownEarn:()=>crownFrom.view==='annual'?crownBack():openSets('annual'),
     crownWallet:()=>dialog('王冠のきろく',crowns.record(state),'crown-purse'),
     crownOrder:i=>crownSelect(state.crownShop.orders[i],true),
-    crownRecall:()=>crownSelect(state.crownShop.wish,false,'.crown-wish'),
-    crownMode:id=>{
-      const mine=id==='mine';
-      if(mine!==crownMine)crownSelect(crownOther.length?crownOther:C.first(state,mine),mine,'.crown-modes .on');
-    },
-    crownTheme:i=>crownSelect(C.sets[i]?.ids,crownMine,'.crown-theme[aria-pressed="true"]'),
+    crownZoom:()=>dialog('３点を 大きく見る',crowns.details(state,crownPick),'crown-detail-dlg'),
+    crownRecall:()=>crownSelect(C.wish(state,crownGroup()),false,'.crown-wish'),
+    crownShelf:group=>switchCrown(group),crownMode:mode=>switchCrown(crownGroup(),mode),
+    crownTheme:i=>crownSelect(C.shelves[crownGroup()].sets[i]?.ids,crownMine,'.crown-theme[aria-pressed="true"]'),
     crownPick:id=>crownSelect(crownPick.map(k=>C.items[k].category===C.items[id]?.category?id:k),crownMine,
       '.crown-good[data-id="'+id+'"]'),
     crownBuy:id=>crownApply(true,id),crownUse:()=>crownApply(false),
@@ -882,7 +902,7 @@
     wallet:()=>dialog('星のきろく',shop.record(state),'wallet-dlg'),
     editProduct:()=>editor(G.kind(product)),
     earnStars:()=>shopFrom.view==='study'?shopBack():catalog(false),
-    dress:()=>editor('dress'),decorate:()=>editor('furniture'),
+    dress:id=>editor(id==='hair'?'hair':'dress'),decorate:id=>editor(id==='theme'?'theme':'furniture'),
     section:id=>{section=id;activeProp='';show('edit',false)},
     equip:choose,rotate:arrange,
     undo:()=>{if(!undo.length)return;state.room=undo.pop();activeProp='';save();redrawEditor()},
@@ -892,7 +912,7 @@
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-do]');
     if(!b||b.disabled||drag)return;
-    if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownMode','crownRecall'].includes(b.dataset.do))sound();
+    if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownShelf','crownMode','crownRecall'].includes(b.dataset.do))sound();
     actions[b.dataset.do]?.(b.dataset.id);
   });
   modal.addEventListener('click',e=>{
@@ -929,6 +949,7 @@
     if(Object.hasOwn(setPages,hash)){openSets(hash);return}
     if(hash==='daily'){openDaily();return}
     if(hash==='study'){catalog(false);return}
+    if(hash==='crown-room'){openCrown('','decor');return}
     if(hash==='crown'){openCrown();return}
     if(hash==='shop'){openShop();return}
     if(hash==='gifts'){openGifts();return}

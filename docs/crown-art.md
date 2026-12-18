@@ -1,6 +1,6 @@
-# 王冠のお店のイラスト
+# 王冠のお店「きせかえセット」のイラスト
 
-[王冠のお店を開く](https://metaborin.github.io/watashi-no-atelier/#crown)
+[王冠のお店を開く](https://metaborin.github.io/watashi-no-atelier/#crown)　｜　[おへやセットのイラスト](crown-room-art.md)
 
 内蔵の画像生成ツール（ImageGen）で、このアプリの服・髪型・家具の絵を参考に、透過背景の新しい絵を３枚制作しました。服は左から、髪型と家具は左上、右上、左下、右下の順で、次の４テーマです。
 

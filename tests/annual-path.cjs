@@ -1,7 +1,9 @@
-// 空の配布版を２年分操作し、学年を切り替えた後の王冠数と持ち物を確認する。
+// 空の配布版を２年分（--collection は全８組分）操作し、学年を切り替えた後の王冠数と持ち物を確認する。
 const {chromium}=require('playwright'),a=require('node:assert/strict');
 const {G,Monthly,Annual,Shop,CrownShop}=require('../scripts/load.cjs');
 const {url,errors}=require('./mission-browser.cjs');
+const collectAll=process.argv.includes('--collection');
+const years=collectAll?CrownShop.sets.length:2;
 
 // ページ内からボタンを操作。学習記録への書き込みはアプリのみが行う。
 function practiceDay({day,changeGrade}){
@@ -44,14 +46,21 @@ function practiceDay({day,changeGrade}){
 async function spend(p,i,prior){
   const click=act=>p.locator((act==='crownBuy'?'dialog[open]':'#app')+' button[data-do="'+act+'"]').first().click();
   await click('crown');
-  const ids=CrownShop.sets[i].ids;
+  // 通常は小４でおへやセットを購入。全組テストはきせかえを集めきってからおへやへ。
+  const order=collectAll?CrownShop.sets[i]:CrownShop.shelves[i?'decor':'style'].sets[0];
+  const ids=order.ids;
+  if(!collectAll&&i===1)await p.locator('[data-do=crownShelf][data-id=decor]').click();
   a.deepEqual(await p.locator('.crown-good.chosen').evaluateAll(list=>list.map(b=>b.dataset.id)),ids);
   await click('crownCheckout');await click('crownBuy');await click('crownBack');
   await p.reload();
   const s=G.restore(await p.evaluate(()=>localStorage.getItem('watashi.ato1')));
-  a.deepEqual(CrownShop.wallet(s),{earned:i+1,spent:i+1,balance:0,full:false});
+  a.deepEqual(CrownShop.wallet(s),{earned:i+1,spent:i+1,balance:0,full:i+1===CrownShop.sets.length});
   a.deepEqual(Annual.status(s),Annual.status(prior));a.deepEqual(Shop.wallet(s),Shop.wallet(prior));
-  a.equal(s.room.dress,ids[0]);a.equal(s.room.hairstyle,ids[1]);a.ok(s.room.furniture[ids[2]]);
+  if(CrownShop.groupOf(ids[0])==='decor'){
+    a.deepEqual(s.room,{...prior.room,theme:ids[0],mat:ids[1],hair:ids[2]});
+  }else{
+    a.equal(s.room.dress,ids[0]);a.equal(s.room.hairstyle,ids[1]);a.ok(s.room.furniture[ids[2]]);
+  }
   a.ok(s.crownShop.orders.flat().every(id=>G.owned(s,id)));
   a.ok(Annual.ids.every(id=>G.owned(s,id)));
 }
@@ -65,7 +74,7 @@ async function spend(p,i,prior){
     const date=(i,j)=>new Date(Date.UTC(2026,3+i,j,3));
     let prior=date(0,1),crowns=0,stickers=0;
     await p.clock.install({time:prior});await p.goto(url);
-    for(let m=0;m<24;m++){
+    for(let m=0;m<12*years;m++){
       for(let d=1;d<=7;d++){
         const now=date(m,d);
         // ミリ秒が大きすぎるとブラウザの時計が進まないため、２週間ごとに区切る。
@@ -85,14 +94,14 @@ async function spend(p,i,prior){
       a.equal(Annual.status(s).crowns,Math.floor((m+1)/12));
       a.equal(Monthly.ledger(s.daily).stickers,m+1);a.equal(Annual.earned(s),m>=11?3:0);
       a.equal(crowns,Math.floor((m+1)/12));a.equal(stickers,m+1);
-      if(m>=12){
+      if(m>=12&&m<24){
         a.equal(s.room.dress,'bloomgown');a.equal(s.room.hairstyle,'garlandbraid');a.ok(s.room.furniture.seasonclock);
       }
-      a.equal(CrownShop.wallet(s).spent,m>=12?1:0);
-      if(m===11||m===23)await spend(p,m===11?0:1,s);
+      a.equal(CrownShop.wallet(s).spent,Math.floor(m/12));
+      if(m%12===11)await spend(p,Math.floor(m/12),s);
       if(m%6===5)console.log(m+1,'months',G.giftInfo(s).correct,'answers, stickers',stickers,'crowns',crowns,'items',Annual.earned(s));
     }
     a.deepEqual(errors,[]);
-    console.log('Two school years, grades 3 and 4, 168 days, 26 reloads, 840 questions, both crowns earned and spent OK');
+    console.log(years,'years, grades 3 and 4,',years*84,'days,',years*420,'questions,',years,'crowns spent,',years*3,'items OK');
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

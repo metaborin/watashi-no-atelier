@@ -1,7 +1,6 @@
-// ミッションと王冠のお店の品をセットごとに登録。各行は服・髪型・家具の順。
-function missionSets(rows){
-  const categories={dress:[],hairstyle:[],furniture:[]},items={};
-  const kinds=Object.keys(categories);
+// ミッションと王冠のお店の品をセットごとに登録。種類の並びは購入記録にも使う。
+function missionSets(rows,kinds=['dress','hairstyle','furniture']){
+  const categories=Object.fromEntries(kinds.map(kind=>[kind,[]])),items={};
   const sets=rows.map(([title,...parts],index)=>({title,ids:parts.map(([id,name,place,alternate],i)=>{
     const category=kinds[i];
     categories[category].push(id);
@@ -10,5 +9,5 @@ function missionSets(rows){
   })}));
   const ids=Object.keys(items);
   const has=id=>typeof id==='string'&&Object.hasOwn(items,id);
-  return {sets,categories,items,ids,has};
+  return {sets,kinds,categories,items,ids,has};
 }
