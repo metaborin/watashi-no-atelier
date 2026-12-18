@@ -23,7 +23,7 @@ test('星のお店は既存の持ち物とは別の42点。売価・表示先・
   a.deepEqual(Object.values(Shop.categories).map(list=>list.length),[12,12,18]);
   a.equal(new Set(Shop.ids).size,42);
   a.equal(new Set(Shop.ids.map(id=>G.equipment[id])).size,42);
-  a.equal(new Set([...G.outfits,...G.hairstyles,...G.hair,...Object.keys(G.pieces)]).size,28+19+11+43);
+  a.equal(new Set([...G.outfits,...G.hairstyles,...G.hair,...Object.keys(G.pieces)]).size,40+31+11+55);
   for(const id of Shop.ids){
     const {category,price,name,place,alternate}=Shop.items[id];
     a.equal(G.kind(id),category);a.equal(G.equipment[id],name);

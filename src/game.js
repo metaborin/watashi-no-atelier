@@ -4,6 +4,7 @@ const Game = (() => {
   const subjectNames=Daily.subjects;
   const equipment={
     ...Object.fromEntries(StarShop.ids.map(id=>[id,StarShop.items[id].name])),
+    ...Object.fromEntries(Weekly.ids.map(id=>[id,Weekly.items[id].name])),
     violet:'すみれの服',mint:'ミントの服',berry:'いちごの服',sky:'星空のドレス',
     sunny:'ひまわりの服',sailor:'マリンの服',forest:'森のドレス',snow:'雪のドレス',
     overalls:'デニムつなぎ',sakura:'さくらの着物',baker:'パン屋さん',mermaid:'貝がらドレス',
@@ -26,11 +27,12 @@ const Game = (() => {
     bed:[74,94,31],desk:[68,91,24],shell:[71,91,30],shelf:[12,81,17],vanity:[71,88,20],drawers:[89,83,17],
     easel:[13,88,17],record:[88,87,16],catbox:[12,83,18],fish:[88,87,16],tent:[70,91,28],kitchen:[68,92,25],
     trophy:[52,96,12],
-    ...Object.fromEntries(StarShop.categories.furniture.map(id=>[id,StarShop.items[id].place]))
+    ...Object.fromEntries(StarShop.categories.furniture.map(id=>[id,StarShop.items[id].place])),
+    ...Object.fromEntries(Weekly.categories.furniture.map(id=>[id,Weekly.items[id].place]))
   };
   const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow','overalls','sakura','baker','mermaid','raincoat','kitten','apple','petal'];
-  outfits.push(...StarShop.categories.dress);
-  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle];
+  outfits.push(...StarShop.categories.dress,...Weekly.categories.dress);
+  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle,...Weekly.categories.hairstyle];
   const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries'];
   const mats=['lilac','peach','leaf','none'];
   const themes=['room','garden','night'];
@@ -44,6 +46,7 @@ const Game = (() => {
   const kind=id=>outfits.includes(id)?'dress':hairstyles.includes(id)?'hairstyle':hair.includes(id)?'hair':id==='garland'?'decoration':mats.includes(id)?'mat':'furniture';
   function owned(s,id){
     if(!Object.hasOwn(equipment,id))return false;
+    if(Weekly.has(id))return s.weekly.claimed.includes(id);
     if(StarShop.has(id))return s.shop.bought.includes(id);
     if(id==='trophy')return s.studyGifts.length===prizes.length;
     if(prizes.includes(id))return s.studyGifts.includes(id);
@@ -65,7 +68,7 @@ const Game = (() => {
   const startRoom=()=>({dress:'violet',hairstyle:'bob',hair:'pink',mat:'lilac',theme:'room',decoration:false,
     furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
   function initial(){
-    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),daily:Daily.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
+    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),daily:Daily.initial(),weekly:Weekly.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
   }
   function rowsAllowed(s,story,sub){
     const gr=s.tracks[sub]||story.grade;
@@ -115,8 +118,12 @@ const Game = (() => {
     }
     task.status=action==='skip'?'skip':action==='explain'?'explain':task.hint||task.tries?'help':'solo';
     delete task.miss;
-    const subject=task.qid?Lessons.byId[item.unitId].subject:topics[task.id].subject;
-    Daily.record(s,task,subject,today);
+    if(['solo','help'].includes(task.status)&&Daily.validDate(today)){
+      const subject=task.qid?Lessons.byId[item.unitId].subject:topics[task.id].subject;
+      const before=Weekly.progress(s.daily,today);
+      Daily.record(s,task,subject,today);
+      Weekly.check(s,task,today,before);
+    }
     if(task.qid){Study.record(s.study,task,today);return task.status}
     const id=task.id;
     const old=s.stats[id]||{count:0,solo:0,due:''};
@@ -181,6 +188,7 @@ const Game = (() => {
       s.stats[id]={count:t.count,solo:t.solo,last:t.last,due:t.due||'',status:t.status};
     }
     s.daily=Daily.restore(d.daily,s.study,s.stats);
+    s.weekly=Weekly.restore(d.weekly,s.daily);
     s.shop=StarShop.restore(d.shop,s.study,s.daily);
     ensure(d.studyGifts===undefined||Array.isArray(d.studyGifts));
     s.studyGifts=[...new Set((d.studyGifts||[]).filter(x=>prizes.includes(x)))];
