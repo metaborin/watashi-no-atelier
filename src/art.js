@@ -23,12 +23,23 @@ const Art=(()=>{
     crown:'<path d="m2 6 5 4 5-7 5 7 5-4-2 11H4zM5 21h14"/>'
   };
   function icon(name,z=22){return `<svg class="icon" aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`}
+  const crown=`<svg class="year-crown" aria-hidden="true" viewBox="0 0 64 58" stroke="#9c572a" stroke-linejoin="round" stroke-width="2">
+    <path d="M6 16 20 28 32 8 44 28 58 16 53 45 Q32 53 11 45Z" fill="#ffc352"/>
+    <path d="M11 24 20 32 32 13 44 32 53 24" fill="none" stroke="#fff5b6" stroke-width="3"/>
+    <path d="M11 41Q32 48 53 41L52 50Q32 57 12 50Z" fill="#ffe892"/>
+    <circle fill="#fb9aaa" cx="6" cy="15" r="4"/><circle fill="#fb9aaa" cx="58" cy="15" r="4"/>
+    <path d="m32 1 3 5 6 1-5 5 1 6-5-3-5 3 1-6-5-5 6-1Z" fill="#ffdf60"/>
+    <path d="m32 22 7 9-7 9-7-9Z" fill="#5cd3bd" stroke="#296f6a"/>
+    <path d="m32 25 4 6-4 1-4-1Z" fill="#defcef" stroke="none"/>
+    <circle cx="18" cy="36" r="2.7" fill="#fff7ca"/><circle cx="46" cy="36" r="2.7" fill="#fff7ca"/>
+  </svg>`;
   const sheets={dolls:[1983,793],dolls2:[1983,793],dolls3:[1983,793],dolls4:[1983,793],
     dolls5:[1983,793],dolls6:[1983,793],dolls7:[1983,793],salon2:[1536,1024],salon3:[1536,1024],
     dolls8:[1983,793],dolls9:[1983,793],dolls10:[1983,793],salon4:[1536,1024],salon5:[1536,1024],
     weekroom:[1536,1024],weekdream:[1536,1024],
     dolls11:[1983,793],dolls12:[1983,793],dolls13:[1983,793],salon6:[1536,1024],salon7:[1536,1024],
     seasonfirst:[1536,1024],seasonlast:[1536,1024],yearbook:[1254,1254],
+    dolls14:[1983,793],crownhair:[1254,1254],crownroom:[1254,1254],
     patisserie:[1536,1024],hobbies:[1536,1024],storybook:[1536,1024],
     extras:[1254,1254],furniture:[1536,1024],treasures:[1254,1254],salon:[1536,1024],
     lounge:[1536,1024],studio:[1536,1024],trophy:[1254,1254]};
@@ -41,6 +52,7 @@ const Art=(()=>{
     hina:516,hydrangea:494,tanabata:500,hibiscus:476,harvest:492,santa:489};
   Game.outfits.forEach((id,i)=>{
     if(id==='bloomgown')return set('yearbook',id,0,1,760,1248);
+    if(CrownShop.has(id))return set('dolls14',id,[23,512,1004,1499][CrownShop.items[id].index],4,484,788);
     const sheet=i<4?'dolls':'dolls'+(Math.floor(i/4)+1);
     const x=(columns[sheet]||[24,520,1004,1492])[i%4];
     set(sheet,id,x,4,widths[id]||484,788);
@@ -49,7 +61,7 @@ const Art=(()=>{
   const necks=[257,247,252,251,257,247,251,251,257,247,252,253,255,254,266,273,
     254,248,249,269,252,249,247,253,258,232,242,239,
     252,250,251,268,252,253,251,251,248,250,255,260,
-    262,263,256,259,256,254,249,246,250,240,248,249,242];
+    262,263,256,259,256,254,249,246,250,240,248,249,242,258,247,250,251];
   set('dolls','bob',104,16,305,213);
   // 顔の絵の切り出し範囲と、あごの下の合わせ位置（元画像の座標）。
   const heads={
@@ -104,6 +116,16 @@ const Art=(()=>{
   heads.garlandbraid=[720,10,458,394,1014,354];
   set('yearbook','garlandbraid',...heads.garlandbraid.slice(0,4));
   set('yearbook','seasonclock',809,405,365,811);
+  const crownHeads=[
+    [31,62,594,545,411,480],[643,20,588,590,1063,480],
+    [7,631,620,526,422,1103],[649,628,596,620,1064,1077]
+  ];
+  CrownShop.categories.hairstyle.forEach((id,i)=>{
+    heads[id]=crownHeads[i];
+    set('crownhair',id,...crownHeads[i].slice(0,4));
+  });
+  const crownFurniture=[[85,1,474,586],[663,15,517,581],[52,594,530,648],[636,617,571,608]];
+  CrownShop.categories.furniture.forEach((id,i)=>set('crownroom',id,...crownFurniture[i]));
   const furnishingFrames=[
     [56,20,404,463],[524,90,488,345],[1091,10,365,468],
     [11,537,496,470],[524,505,486,499],[1047,511,481,502],
@@ -161,8 +183,8 @@ const Art=(()=>{
   }
   function layered(dress,cut){
     const neck=necks[Game.outfits.indexOf(dress)], [x,y,w,,cx,cy]=heads[cut];
-    const scale=.60,collar={raincoat:222,snow:218,forest:219,sailor:220,sakura:220,kitten:222,pilot:218,melon:219,
-      flake:216,pumpkin:222,maple:220,santa:217}[dress]||226;
+    const scale=CrownShop.has(cut) ? .445 : .60,collar={raincoat:222,snow:218,forest:219,sailor:220,sakura:220,kitten:222,pilot:218,melon:219,
+      flake:216,pumpkin:222,maple:220,santa:217,jade:220}[dress]||226;
     const contour=[[0,239],[-77,235],[-54,collar+5],[-23,collar],[-16,219],[-16,198],
       [16,198],[16,219],[26,collar],[55,collar+4],[87,235],[0,239]];
     const edge=contour.map(([offset,v],i)=>{
@@ -202,5 +224,5 @@ const Art=(()=>{
        ${edit?'':[[26,28,1],[48,18,0.7],[52,59,0.72],[24,62,0.9],[83,13,.65],[91,37,0.6]].map(([x,y,k],i)=>`<i class="glint" style="left:${x}%;top:${y}%;--s:${k};animation-delay:-${i*1.23}s"></i>`).join('')}
      </div>`;
   }
-  return {sprite,doll,tile,icon,logo,style,room,ratio};
+  return {sprite,doll,tile,icon,logo,crown,style,room,ratio};
 })();

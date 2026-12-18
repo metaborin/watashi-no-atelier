@@ -13,7 +13,8 @@
   const shop=ShopView({btn,icon,room,tile});
   const daily=DailyView({btn,icon,shopLink:shop.link});
   const weekly=WeeklyView({btn,icon,room,tile});
-  const annual=AnnualView({btn,icon,room,tile});
+  const C=CrownShop,crowns=CrownShopView({btn,icon,room,tile});
+  const annual=AnnualView({btn,icon,room,tile,crownLink:crowns.link});
   const monthly=MonthlyView({btn,icon,room,tile,yearLink:annual.link});
   const setPages={weekly:{prefix:'week',model:Weekly,view:weekly},monthly:{prefix:'season',model:Monthly,view:monthly},
     annual:{prefix:'year',model:Annual,view:annual}};
@@ -21,8 +22,11 @@
   const school=StudyView({btn,icon,sub,readText,giftBar:r=>gifts.meter(state,r)+shop.link(state),dailyProgress:()=>missions(true)});
   let dailyFrom='home',dailyY=0,month='',pickedDay='',localDay=G.day(),dayTimer;
   let setIndex=0,setChoice='',yearRound=0,setFrom={view:'home',y:0,shelf:0};
-  const setBackText=()=>({monthly:'今月にもどる',annual:'年間にもどる',study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',
+  const setBackText=()=>({crown:'王冠のお店へ',monthly:'今月にもどる',annual:'年間にもどる',study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',
     learn:'お話にもどる',edit:dressing()?'きせかえへ':'もようがえへ',daily:'今日にもどる',home:'へやにもどる'})[setFrom.view]||'へやにもどる';
+  let crownPick=[],crownOther=[],crownMine=false,crownFrom={view:'home',y:0,shelf:0};
+  const atCrown=()=>screen==='crown'||screen==='crownDone';
+  const crownBackText=()=>({annual:'年間にもどる',shop:'星のお店へ',edit:dressing()?'きせかえへ':'もようがえへ'})[crownFrom.view]||'へやにもどる';
   let product='',onlyAffordable=false,shopFrom={view:'home',y:0,shelf:0};
   const shopBackText=()=>({study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',daily:'ミッションへ',learn:'お話にもどる',
     edit:dressing()?'きせかえにもどる':'もようがえにもどる',giftPicker:'ごほうびへ',giftDone:'ごほうびへ',home:'へやにもどる'})[shopFrom.view]||'もどる';
@@ -135,13 +139,14 @@
       ${home?`<h1 class="brand">${Art.logo}わたしのアトリエ</h1>`:
         setPages[screen]?btn(setPages[screen].prefix+'Back',icon('back',18)+setBackText(),'back plain'):
         screen==='daily'&&dailyFrom!=='home'?btn('dailyBack',icon('back',18)+(dailyFrom==='studyEnd'?'まとめにもどる':'単元にもどる'),'back plain'):
+        atCrown()?btn('crownBack',icon('back',18)+crownBackText(),'back plain'):
         shopping?btn('shopBack',icon('back',18)+shopBackText(),'back plain'):
         picking?btn('giftBack',icon('back',18)+backLabel(),'back plain'):btn('home',icon('home')+'へやにもどる','back plain')}
       <div class="header-right">
         ${['learn','study','studyEnd'].includes(screen)||screen==='practice'&&!G.question(task()).noRuby?btn('reading','ふりがな','plain reading','',`aria-pressed="${state.reading}"`):''}
         ${home?btn('album',icon('gift',23)+`<b>${state.gifts.length+state.studyGifts.length+state.weekly.claimed.length+state.monthly.claimed.length+Annual.earned(state)}</b><small> / ${Object.keys(G.rewards).length+G.prizes.length+Weekly.ids.length+Monthly.ids.length+Annual.ids.length}</small>`,'plain count'+(ready?' has-gifts':''),'',`aria-label="プレゼントずかん${ready?'・ごほうび'+ready+'こ':''}"`):''}
         ${screen==='daily'?btn('weekly',icon('gift',18)+'今週へ','plain to-week'):''}
-        ${(picking&&previousView!=='home')||(shopping&&shopFrom.view!=='home')||(screen==='daily'&&dailyFrom!=='home')||(setPages[screen]&&setFrom.view!=='home')?btn('home',icon('home',21),'plain round','','aria-label="へやにもどる"'):''}
+        ${(picking&&previousView!=='home')||(shopping&&shopFrom.view!=='home')||(atCrown()&&crownFrom.view!=='home')||(screen==='daily'&&dailyFrom!=='home')||(setPages[screen]&&setFrom.view!=='home')?btn('home',icon('home',21),'plain round','','aria-label="へやにもどる"'):''}
         ${btn('audio',icon(state.sound?'sound':'mute',21),'round plain','',`aria-label="音を${state.sound?'消す':'出す'}" aria-pressed="${state.sound}"`)}
         ${home?btn('parent',icon('parent',21)+'<span>おうちの方</span>','plain adults','','aria-label="おうちの方"'):''}
       </div></header>`
@@ -151,7 +156,7 @@
     const {available}=G.giftInfo(state);
     return `${missions()}<div class="frame home-scene">${room(state.room,false,'',true)}
         <div class="scene-menu">${btn('book',icon('book',20)+`<span><span class="grade-prefix">${s.grade}年生・</span>お話をえらぶ</span>`+icon('down',15),'story-switch plain')}
-        ${shop.door(state)}</div>
+        <div class="shops">${shop.door(state)}${crowns.door(state)}</div></div>
       </div>
       <nav class="actions" aria-label="メニュー">
         ${btn('start',sprite('letter')+`<span class="cta-copy"><small>${s.title}　${entry?entry.pos===4?'４もん おわり':(entry.pos+1)+' / 4':'４もん'}</small><b>${who}</b></span>`+icon('right',28),'primary adventure')}
@@ -166,7 +171,8 @@
     document.body.dataset.view=view;
     const body={home:homeView,learn:quiz,reward:rewardView,edit:editView,done:finished,
       giftPicker:()=>gifts.picker(state,giftChoice),giftDone:()=>gifts.received(state,giftChoice,backLabel()),
-      shop:()=>shop.catalog(state,product,onlyAffordable),shopDone:()=>shop.done(state,product,shopBackText()),
+      crown:()=>crowns.catalog(state,crownPick,crownMine),crownDone:()=>crowns.done(state,crownPick,crownBackText()),
+      shop:()=>shop.catalog(state,product,onlyAffordable)+crowns.link(state),shopDone:()=>shop.done(state,product,shopBackText()),
       daily:()=>daily.page(state,month,pickedDay),
       weekly:()=>weekly.page(state,setIndex,setChoice),monthly:()=>monthly.page(state,setIndex,setChoice),
       annual:()=>annual.page(state,setIndex,setChoice,yearRound),
@@ -195,7 +201,7 @@
       ${gifts.meter(state)}${shop.link(state)}
       <p class="summary">今週の限定品　<b>${state.weekly.claimed.length} / ${Weekly.ids.length}</b></p>${weekly.entry(state,true)}
       <p class="summary">季節の限定品　<b>${state.monthly.claimed.length} / ${Monthly.ids.length}</b></p>${monthly.entry(state,true)}
-      <p class="summary">年間の特別なプレゼント　<b>${Annual.earned(state)} / ${Annual.ids.length}</b></p>${annual.entry(state,true)}
+      <p class="summary">年間の特別なプレゼント　<b>${Annual.earned(state)} / ${Annual.ids.length}</b></p>${annual.entry(state,true)}${crowns.link(state)}
       <p class="summary">お話のプレゼント　<b>${state.gifts.length} / ${Object.keys(G.rewards).length}</b></p><div class="collection">${stories.map(s=>btn('read',`<span class="pair">${s.prizes.map(id=>`<i class="${G.owned(state,id)?'owned':''}">${tile(id)}</i>`).join('')}</span><small>${s.grade}年生</small><b>${s.title}</b>`,'album-item',s.id)).join('')}</div><p class="fine">お話を えらんで あそぼう。チェックは もっている しるしだよ。</p>`,'book')
   }
   function start(id=state.selected){
@@ -348,7 +354,58 @@
     if(claim){show('giftDone');sound('prize');burst()}
     else{giftBack();sound('wear');say(item(giftChoice)+'を つかったよ！')}
   }
-  // 別のタブで学習した星を店に反映する。確認中に残高が変わったら買い物を確定しない。
+  // 王冠のお店では、３点をまとめて確認してから、持ち物と部屋を一度に保存する。
+  function resetCrown(id){
+    crownOther=[];crownMine=C.wallet(state).full;
+    crownPick=C.first(state,crownMine,id);
+  }
+  function openCrown(id){
+    if(screen==='annual'&&setFrom.view==='crown')return setBack();
+    if(!atCrown()){
+      const view=['edit','annual','shop'].includes(screen)?screen:'home';
+      crownFrom={view,y:window.scrollY,shelf:$('.inventory')?.scrollTop||0};
+    }
+    resetCrown(id);
+    show('crown');
+  }
+  function crownBack(){
+    show(crownFrom.view);
+    if($('.inventory'))$('.inventory').scrollTop=crownFrom.shelf;
+    window.scrollTo({top:crownFrom.y,behavior:'instant'});
+  }
+  function crownSelect(ids,mine,focus){
+    if(screen!=='crown'||!C.matches(state,ids,mine))return;
+    if(mine!==crownMine)crownOther=crownPick;
+    crownPick=[...ids];crownMine=mine;
+    show('crown',!!modal.open);
+    if(focus)$(focus)?.focus({preventScroll:true});
+    sound('wear');
+  }
+  function crownWish(){
+    if(screen!=='crown'||crownMine||syncRecord()||!C.target(state,crownPick))return;
+    save();show('crown',false);
+    $('.crown-wish').focus({preventScroll:true});
+    say(state.crownShop.wish.length?'ほしいセットを おぼえたよ！':'ほしいものから はずしたよ');
+  }
+  function crownCheckout(){
+    if(screen!=='crown'||crownMine||syncRecord()||!C.matches(state,crownPick,false)||!C.wallet(state).balance)return;
+    dialog('この３点を 買う？',crowns.confirm(state,crownPick),'crown-checkout');
+  }
+  function crownApply(buy,token){
+    if(screen!=='crown'||buy===crownMine||syncRecord()||!C.matches(state,crownPick,crownMine))return;
+    if(buy&&(!modal.open||!modal.classList.contains('crown-checkout')||token!==crownPick.join('-')))return;
+    const before=state.room,{look}=crowns.preview(state,crownPick);
+    if(buy&&!C.buy(state,crownPick))return;
+    state.room=look;
+    const from=crownFrom.view==='annual'?(setFrom.previous||setFrom):crownFrom.view==='shop'?shopFrom:crownFrom;
+    if(from.view==='edit'){
+      record(before);
+      activeProp=section==='furniture'?crownPick[2]:'';
+    }else save();
+    if(buy){show('crownDone');sound('prize');burst()}
+    else{crownBack();sound('wear');say('３点を つかったよ！')}
+  }
+  // 別のタブの星や王冠を店に反映する。確認中に残高が変わったら買い物を確定しない。
   function syncRecord(){
     if(storageFailed)return false;
     let raw,next;
@@ -360,10 +417,11 @@
     state=next;lastRecord=raw;
     activeProp='';undo=[];onlyAffordable=false;
     const atShop=screen==='shop'||screen==='shopDone';
+    if(atCrown()){crownFrom={view:'home',y:0,shelf:0};resetCrown()}
     if(atShop)shopFrom={view:shopFrom.view==='study'?'study':'home',y:0,shelf:0};
     if(screen==='daily')dailyFrom='home';
     if(setPages[screen])setFrom={view:'home',y:0,shelf:0};
-    show(atShop?'shop':['home','study','edit','daily','weekly','monthly','annual'].includes(screen)?screen:'home',false);
+    show(atCrown()?'crown':atShop?'shop':['home','study','edit','daily','weekly','monthly','annual'].includes(screen)?screen:'home',false);
     say('ほかの画面の 記録を よみこんだよ');
     return true;
   }
@@ -437,10 +495,10 @@
     const tabs=(isDress?dressTabs:['furniture','theme','mat','decoration']).map(k=>btn('section',sections[k],section===k?'on':'',k,`aria-pressed="${section===k}"`)).join('');
     const cards=[...items].sort((a,b)=>Number(G.owned(state,b))-Number(G.owned(state,a))).map(id=>{
       const locked=!G.owned(state,id),on=selected(id), placed=section==='furniture'&&r.furniture[id];
-      const prize=locked&&G.prizes.includes(id),forSale=locked&&StarShop.has(id),limited=locked&&Weekly.has(id),seasonal=locked&&Monthly.has(id),yearly=locked&&Annual.has(id);
-      const tag=yearly?'・年間ミッション、季節のシール12種類で入手':seasonal?`・今月のミッション、${Monthly.items[id].index+1}月の限定品`:limited?'・今週のミッション限定品':forSale?`・星のお店、星${StarShop.items[id].price}こ`:prize?'・単元のごほうび':locked?'・まだもっていない':placed?'・おいてある':'';
-      const mark=locked?icon(yearly?'crown':seasonal?'heart':forSale?'star':prize||limited?'gift':'lock',16):placed||on?icon('check',16):'';
-      return btn('equip',`<i>${tile(id)}</i><b>${item(id)}</b>${mark}`,`item ${on?'selected':''} ${locked?'locked':''} ${prize?'study-item':''} ${forSale?'shop-item':''} ${limited?'week-locked':''} ${seasonal?'season-locked':''} ${yearly?'year-locked':''}`,id,`aria-pressed="${on}" aria-label="${item(id)}${tag}"`);
+      const prize=locked&&G.prizes.includes(id),forSale=locked&&StarShop.has(id),limited=locked&&Weekly.has(id),seasonal=locked&&Monthly.has(id),yearly=locked&&Annual.has(id),royal=locked&&C.has(id);
+      const tag=royal?'・王冠のお店、王冠１こで３点':yearly?'・年間ミッション、季節のシール12種類で入手':seasonal?`・今月のミッション、${Monthly.items[id].index+1}月の限定品`:limited?'・今週のミッション限定品':forSale?`・星のお店、星${StarShop.items[id].price}こ`:prize?'・単元のごほうび':locked?'・まだもっていない':placed?'・おいてある':'';
+      const mark=locked?icon(royal||yearly?'crown':seasonal?'heart':forSale?'star':prize||limited?'gift':'lock',16):placed||on?icon('check',16):'';
+      return btn('equip',`<i>${tile(id)}</i><b>${item(id)}</b>${mark}`,`item ${on?'selected':''} ${locked?'locked':''} ${prize?'study-item':''} ${forSale?'shop-item':''} ${limited?'week-locked':''} ${seasonal?'season-locked':''} ${yearly?'year-locked':''} ${royal?'crown-locked':''}`,id,`aria-pressed="${on}" aria-label="${item(id)}${tag}"`);
     }).join('');
     return `<div class="editor ${isDress?'dress-up':'room-edit'}">
       <div class="edit-main">
@@ -473,6 +531,7 @@
       if(Weekly.has(id))return openSets('weekly',id);
       if(Monthly.has(id))return openSets('monthly',id);
       if(Annual.has(id))return openSets('annual',id);
+      if(C.has(id))return openCrown(id);
       if(StarShop.has(id))return openShop(id);
       if(G.prizes.includes(id)||id==='trophy')return openGifts(id);
       const s=byId[G.rewards[id]];
@@ -499,6 +558,7 @@
       ...Object.fromEntries(StarShop.categories.furniture.map(id=>[id,StarShop.items[id].alternate])),
       ...Object.fromEntries(Weekly.categories.furniture.map(id=>[id,Weekly.items[id].alternate])),
       ...Object.fromEntries(Monthly.categories.furniture.map(id=>[id,Monthly.items[id].alternate])),
+      ...Object.fromEntries(C.categories.furniture.map(id=>[id,C.items[id].alternate])),
       ...Object.fromEntries(Annual.categories.furniture.map(id=>[id,Annual.items[id].alternate]))};
     const reverse=!Object.keys(f).every(id=>position(id,...alt[id]).every((v,i)=>v===f[id][i]));
     for(const id in f){
@@ -549,7 +609,7 @@
       const latest=state.log.find(x=>x.status!=='skip');
       const line=rec?`「${topics[rec.id].skill}」で、前は助けを借りた問題が、今度はひとりで解けました。`:latest?`最近取り組んだ単元は「${topics[latest.id].skill}」です。`:'最初のお話のあと、ここに記録が残ります。';
       const tip=latest?topics[latest.id][latest.review?'review':'base'].hint:'好きな服を選んで、どこがお気に入りか聞いてみてください。';
-      body=daily.parent(state)+weekly.parent(state)+monthly.parent(state)+annual.parent(state)+school.parent(state.study,statusLabels,info)+`<div class="stats">${sums.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div><p>${line}</p><div class="tip"><b>声かけのヒント</b><br>${tip}</div>
+      body=daily.parent(state)+weekly.parent(state)+monthly.parent(state)+annual.parent(state)+crowns.parent(state)+school.parent(state.study,statusLabels,info)+`<div class="stats">${sums.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div><p>${line}</p><div class="tip"><b>声かけのヒント</b><br>${tip}</div>
         <h3>最近の記録</h3>${state.log.length?state.log.slice(0,20).map(x=>`<div class="history"><small>${x.day.slice(5).replace('-','/')}</small><b class="${sub[topics[x.id].subject]}">${topics[x.id].subject}</b><span>${topics[x.id].skill}${x.review?'（類題）':''}</span><small>${statusLabels[x.status]}</small></div>`).join(''):'<p>まだ記録がありません。</p>'}
         <p class="fine">解き直した問題やヒントを見た問題から、翌日以降の新しいお話に１問ずつ復習を入れます。「まだ習っていない」は正誤の記録から除きます。</p>`;
     }else if(tab==='settings'){
@@ -559,14 +619,14 @@
         ${[3,4].map(g=>`<details ${state.later.some(x=>topics[x].story.grade===g)?'open':''}><summary>${g}年生の単元</summary>${G.subjectNames.map(k=>`<p><b>${k}</b></p>${Object.values(topics).filter(t=>t.story.grade===g&&t.subject===k).map(t=>`<label class="topic"><input type="checkbox" data-topic="${t.id}" ${state.later.includes(t.id)?'':'checked'}>${t.skill}</label>`).join('')}`).join('')}</details>`).join('')}`;
     }else{
       body=`<h3>記録を持ち運ぶ</h3>
-       <p>服・髪型・家具・ごほうび・お店で買った品や星・毎日・毎週・毎月のミッション・年間ミッション・王冠・連続学習・限定品・季節のシール・お話や単元の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。手書きの線は保存しません。アプリから学習記録を送信することはありません。</p>
+       <p>服・髪型・家具・ごほうび・星・王冠・２つのお店で買った品やほしいもの・毎日・毎週・毎月のミッション・年間ミッション・連続学習・限定品・季節のシール・お話や単元の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。手書きの線は保存しません。アプリから学習記録を送信することはありません。</p>
        <p>公開ページとダウンロード版は別々に記録されます。別の端末へ移る前やブラウザのデータを消す前に、記録を書き出してください。</p>
        ${btn('export',icon('save')+'記録を書き出す','primary data-btn')}
        <h3>別の記録を使う</h3><p>書き出した JSON ファイルを選んでください。読み込む前に確認できます。</p>
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=8" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=9" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }
@@ -607,7 +667,7 @@
       setFrom=setFrom.view===page?setFrom.previous:
         {view:screen,y:window.scrollY,previous:setFrom,index:setIndex,choice:setChoice,round:yearRound};
     }else if(screen!==page){
-      const origin=['study','practice','studyEnd','learn','daily','edit'].includes(screen)?screen:'home';
+      const origin=['study','practice','studyEnd','learn','daily','edit','crown'].includes(screen)?screen:'home';
       setFrom={view:origin,y:window.scrollY,shelf:$('.inventory')?.scrollTop||0};
     }
     yearRound=page==='annual'&&Number.isInteger(+id)?+id:0;
@@ -803,6 +863,19 @@
     gifts:openGifts,giftBack,tryGift,giftTab:tab=>openGifts(gifts.first(state,tab)),
     claimStudy:()=>applyGift(true),wearGift:()=>applyGift(false),moreGifts:()=>openGifts(),
     editGift:()=>editor(G.kind(giftChoice)),
+    crown:openCrown,crownBack,crownWish,crownCheckout,
+    crownEarn:()=>crownFrom.view==='annual'?crownBack():openSets('annual'),
+    crownWallet:()=>dialog('王冠のきろく',crowns.record(state),'crown-purse'),
+    crownOrder:i=>crownSelect(state.crownShop.orders[i],true),
+    crownRecall:()=>crownSelect(state.crownShop.wish,false,'.crown-wish'),
+    crownMode:id=>{
+      const mine=id==='mine';
+      if(mine!==crownMine)crownSelect(crownOther.length?crownOther:C.first(state,mine),mine,'.crown-modes .on');
+    },
+    crownTheme:i=>crownSelect(C.sets[i]?.ids,crownMine,'.crown-theme[aria-pressed="true"]'),
+    crownPick:id=>crownSelect(crownPick.map(k=>C.items[k].category===C.items[id]?.category?id:k),crownMine,
+      '.crown-good[data-id="'+id+'"]'),
+    crownBuy:id=>crownApply(true,id),crownUse:()=>crownApply(false),
     shop:openShop,shopBack,shopTab:category=>openShop(shop.first(state,category)),
     tryProduct:id=>{product=id;redrawShop('.store .item.selected');sound('wear')},
     wish,affordable:filterShop,checkout,buy:id=>takeProduct(id,true),useProduct:()=>takeProduct(product,false),
@@ -819,7 +892,7 @@
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-do]');
     if(!b||b.disabled||drag)return;
-    if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse'].includes(b.dataset.do))sound();
+    if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownMode','crownRecall'].includes(b.dataset.do))sound();
     actions[b.dataset.do]?.(b.dataset.id);
   });
   modal.addEventListener('click',e=>{
@@ -832,6 +905,7 @@
     if(e.key==='Escape'&&e.target.id==='unit-search'&&searchTerm)return;
     if(e.key==='Escape'&&['giftPicker','giftDone'].includes(screen))return giftBack();
     if(e.key==='Escape'&&['shop','shopDone'].includes(screen))return shopBack();
+    if(e.key==='Escape'&&atCrown())return crownBack();
     if(e.key==='Escape'&&screen==='daily')return dailyBack();
     if(e.key==='Escape'&&setPages[screen])return setBack();
     if(e.key==='Escape'&&screen!=='home'){if(['practice','studyEnd'].includes(screen))catalog();else show('home');return}
@@ -849,12 +923,13 @@
     }
   });
   // GitHubの単元一覧から、該当する単元の練習方法を開く。
-  // URLに入れるのは教材IDのみ。学習の履歴・設定や解答は共有しない。
+  // URLに入れるのは画面名か教材IDのみ。学習の履歴・設定や解答は共有しない。
   function followLink(){
     const hash=location.hash.slice(1);
     if(Object.hasOwn(setPages,hash)){openSets(hash);return}
     if(hash==='daily'){openDaily();return}
     if(hash==='study'){catalog(false);return}
+    if(hash==='crown'){openCrown();return}
     if(hash==='shop'){openShop();return}
     if(hash==='gifts'){openGifts();return}
     const id=hash.startsWith('unit-')?hash.slice(5):'';

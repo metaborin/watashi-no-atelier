@@ -1,23 +1,14 @@
 // １月〜12月のシールの台紙と、３点セットのおためし。
 'use strict';
-function AnnualView({btn,icon,room,tile}){
+function AnnualView({btn,icon,room,tile,crownLink}){
   const A=Annual,sets=SetView({btn,icon,room,tile},A,'year');
-  const crown=`<svg class="year-crown" aria-hidden="true" viewBox="0 0 64 58" stroke="#9c572a" stroke-linejoin="round" stroke-width="2">
-    <path d="M6 16 20 28 32 8 44 28 58 16 53 45 Q32 53 11 45Z" fill="#ffc352"/>
-    <path d="M11 24 20 32 32 13 44 32 53 24" fill="none" stroke="#fff5b6" stroke-width="3"/>
-    <path d="M11 41Q32 48 53 41L52 50Q32 57 12 50Z" fill="#ffe892"/>
-    <circle fill="#fb9aaa" cx="6" cy="15" r="4"/><circle fill="#fb9aaa" cx="58" cy="15" r="4"/>
-    <path d="m32 1 3 5 6 1-5 5 1 6-5-3-5 3 1-6-5-5 6-1Z" fill="#ffdf60"/>
-    <path d="m32 22 7 9-7 9-7-9Z" fill="#5cd3bd" stroke="#296f6a"/>
-    <path d="m32 25 4 6-4 1-4-1Z" fill="#defcef" stroke="none"/>
-    <circle cx="18" cy="36" r="2.7" fill="#fff7ca"/><circle cx="46" cy="36" r="2.7" fill="#fff7ca"/>
-  </svg>`;
+  const crown=Art.crown;
   const info=()=>({featured:0});
   const tally=row=>row.count+' / '+A.goal;
   const lap=row=>row.number+'周目';
   function entry(s,compact=false){
     const {current:r}=A.status(s);
-    const crownCount=`おうかん ${r.number}こ！`;
+    const crownCount=`おうかん 計${r.number}こ！`;
     const hint=r.complete?(r.number===1?'特別な３点を ゲット！':crownCount):
       r.number>1?lap(r)+'の シール':r.count?'あと '+(A.goal-r.count)+'しゅるい！':'季節のシールを あつめよう';
     return missionEntry(btn,icon,{action:'annual',label:'年間',art:crown,done:r.count,total:A.goal,hint,compact,
@@ -31,10 +22,10 @@ function AnnualView({btn,icon,room,tile}){
   function notice(t){
     const n=A.notice(t);
     if(!n)return '';
-    const result=n===1?'特別な３点を ゲット！':'おうかん '+n+'こめ！';
+    const result=n===1?'特別な３点と おうかん１こ！':'おうかん '+n+'こめ！';
     return btn('annual',crown+`<span>年間ミッション クリア！<small>${result}</small></span>`+icon('right',17),'week-alert year-alert',n);
   }
-  function plan(monthly,d,r){
+  function plan(s,monthly,d,r){
     const missing=A.goal-r.count,month=monthly.month;
     const buttons=Monthly.sets.map((set,i)=>{
       const key=r.stickers[i],now=i===month.index;
@@ -57,6 +48,7 @@ function AnnualView({btn,icon,room,tile}){
       <div class="year-months">${buttons}</div>
       <p class="year-goal">${today}</p>
       ${btn('monthly',seasonSeal(tile,month.index,month.complete)+'今月のミッションへ'+icon('arrow',19),'primary year-start')}
+      ${crownLink(s)}
     </section>`;
   }
   function shelf(s,d,id){
@@ -70,9 +62,9 @@ function AnnualView({btn,icon,room,tile}){
   function page(s,index,id,round){
     const monthly=Monthly.status(s,Game.day()),d=A.progress(monthly),r=d.rows[round-1]||d.current;
     return `<section class="weekly-page annual-page${d.unlocked?' unlocked':''}">
-      <div class="week-title"><h1>${crown}年間ミッション</h1><span>おうかん ${d.crowns}こ</span></div>
+      <div class="week-title"><h1>${crown}年間ミッション</h1><span>おうかん 計${d.crowns}こ</span></div>
       ${btn('yearShow',icon('gift',19)+'特別な プレゼントへ'+icon('down',16),'week-shortcut')}
-      <div class="week-columns">${plan(monthly,d,r)}${shelf(s,d,id)}</div>
+      <div class="week-columns">${plan(s,monthly,d,r)}${shelf(s,d,id)}</div>
       <p class="week-rules">１月から 12月までの シールを １まいずつ。<wbr>年が かわっても あつめた分は のこるよ。<br>
         12しゅるいで おうかん１こ。<wbr>同じ月の ２まい目は つぎの１周に 入るよ。</p>
     </section>`;
@@ -84,7 +76,7 @@ function AnnualView({btn,icon,room,tile}){
       <p>${lap(r)}のシール　${tally(r)}種類　王冠 ${d.crowns}個<br>
         ${left.length?'まだの月　'+left.join('・'):'12か月分そろいました。'}<br>
         特別な３点セット「四季の花時計」　${d.unlocked?'入手済み':'挑戦中'}</p>
-      <p class="fine">１〜12月のシールを各１枚集めると、服・髪型・家具が自動で持ち物に加わります。年をまたいでも、お休みを挟んでも大丈夫です。各月の２枚目以降も次の周に数え、１周ごとに王冠が１個増えます。３点セットは初回のみです。</p>`;
+      <p class="fine">１〜12月のシールを各１枚集めると、服・髪型・家具が自動で持ち物に加わります。年をまたいでも、お休みを挟んでも大丈夫です。各月の２枚目以降も次の周に数え、１周ごとに王冠が１個増えます。四季の花時計セットは初回のみです。１周目から王冠のお店でも買い物ができます。</p>`;
   }
   return {entry,info,link,notice,page,preview:sets.preview,parent};
 }

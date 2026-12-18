@@ -7,6 +7,7 @@ const Game = (() => {
     ...Object.fromEntries(Weekly.ids.map(id=>[id,Weekly.items[id].name])),
     ...Object.fromEntries(Monthly.ids.map(id=>[id,Monthly.items[id].name])),
     ...Object.fromEntries(Annual.ids.map(id=>[id,Annual.items[id].name])),
+    ...Object.fromEntries(CrownShop.ids.map(id=>[id,CrownShop.items[id].name])),
     violet:'すみれの服',mint:'ミントの服',berry:'いちごの服',sky:'星空のドレス',
     sunny:'ひまわりの服',sailor:'マリンの服',forest:'森のドレス',snow:'雪のドレス',
     overalls:'デニムつなぎ',sakura:'さくらの着物',baker:'パン屋さん',mermaid:'貝がらドレス',
@@ -32,11 +33,12 @@ const Game = (() => {
     ...Object.fromEntries(StarShop.categories.furniture.map(id=>[id,StarShop.items[id].place])),
     ...Object.fromEntries(Weekly.categories.furniture.map(id=>[id,Weekly.items[id].place])),
     ...Object.fromEntries(Monthly.categories.furniture.map(id=>[id,Monthly.items[id].place])),
-    ...Object.fromEntries(Annual.categories.furniture.map(id=>[id,Annual.items[id].place]))
+    ...Object.fromEntries(Annual.categories.furniture.map(id=>[id,Annual.items[id].place])),
+    ...Object.fromEntries(CrownShop.categories.furniture.map(id=>[id,CrownShop.items[id].place]))
   };
   const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow','overalls','sakura','baker','mermaid','raincoat','kitten','apple','petal'];
-  outfits.push(...StarShop.categories.dress,...Weekly.categories.dress,...Monthly.categories.dress,...Annual.categories.dress);
-  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle,...Weekly.categories.hairstyle,...Monthly.categories.hairstyle,...Annual.categories.hairstyle];
+  outfits.push(...StarShop.categories.dress,...Weekly.categories.dress,...Monthly.categories.dress,...Annual.categories.dress,...CrownShop.categories.dress);
+  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle,...Weekly.categories.hairstyle,...Monthly.categories.hairstyle,...Annual.categories.hairstyle,...CrownShop.categories.hairstyle];
   const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries'];
   const mats=['lilac','peach','leaf','none'];
   const themes=['room','garden','night'];
@@ -53,6 +55,7 @@ const Game = (() => {
     if(Weekly.has(id))return s.weekly.claimed.includes(id);
     if(Monthly.has(id))return s.monthly.claimed.includes(id);
     if(Annual.has(id))return Annual.status(s).unlocked;
+    if(CrownShop.has(id))return CrownShop.owned(s,id);
     if(StarShop.has(id))return s.shop.bought.includes(id);
     if(id==='trophy')return s.studyGifts.length===prizes.length;
     if(prizes.includes(id))return s.studyGifts.includes(id);
@@ -74,7 +77,7 @@ const Game = (() => {
   const startRoom=()=>({dress:'violet',hairstyle:'bob',hair:'pink',mat:'lilac',theme:'room',decoration:false,
     furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
   function initial(){
-    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),daily:Daily.initial(),weekly:Weekly.initial(),monthly:Monthly.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
+    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),crownShop:CrownShop.initial(),daily:Daily.initial(),weekly:Weekly.initial(),monthly:Monthly.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
   }
   function rowsAllowed(s,story,sub){
     const gr=s.tracks[sub]||story.grade;
@@ -199,6 +202,7 @@ const Game = (() => {
     s.weekly=Weekly.restore(d.weekly,s.daily);
     s.monthly=Monthly.restore(d.monthly,s.daily);
     s.shop=StarShop.restore(d.shop,s.study,s.daily);
+    s.crownShop=CrownShop.restore(d.crownShop,s.daily);
     ensure(d.studyGifts===undefined||Array.isArray(d.studyGifts));
     s.studyGifts=[...new Set((d.studyGifts||[]).filter(x=>prizes.includes(x)))];
     ensure(s.studyGifts.length<=Study.earnings(s.study).earned);

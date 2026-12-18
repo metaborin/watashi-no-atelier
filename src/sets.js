@@ -1,4 +1,4 @@
-// 週と月の限定品を同じ順番で登録。シートの各列は服・髪型・家具の順。
+// ミッションと王冠のお店の品をセットごとに登録。各行は服・髪型・家具の順。
 function missionSets(rows){
   const categories={dress:[],hairstyle:[],furniture:[]},items={};
   const kinds=Object.keys(categories);

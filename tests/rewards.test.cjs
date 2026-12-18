@@ -24,7 +24,7 @@ function finish(s,r){
 }
 test('服・髪型・髪飾りを別々に着せられる。最初から新しい服・髪型・家具も１つずつ',()=>{
   const s=G.initial();
-  a.deepEqual([G.outfits.length,G.hairstyles.length,G.hair.length-1,Object.keys(G.pieces).length],[53,44,10,68]);
+  a.deepEqual([G.outfits.length,G.hairstyles.length,G.hair.length-1,Object.keys(G.pieces).length],[57,48,10,72]);
   a.deepEqual([G.outfits,G.hairstyles,G.hair,Object.keys(G.pieces)].map(ids=>ids.filter(id=>id!=='none'&&G.owned(s,id)).length),[4,2,4,5]);
   a.equal(G.prizes.length,23);
   a.equal(new Set([...G.prizes,...Object.keys(G.rewards)]).size,43);

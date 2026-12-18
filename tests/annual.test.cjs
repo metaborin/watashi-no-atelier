@@ -1,26 +1,8 @@
 // 年間の達成判定は、実際に採点した正解を月別に集計して確かめる。
 const test=require('node:test'),a=require('node:assert/strict');
-const {G,S,Daily,Shop,Weekly,Monthly,Annual:A}=require('../scripts/load.cjs');
+const {G,S,Shop,Weekly,Monthly,Annual:A}=require('../scripts/load.cjs');
 const reload=s=>G.restore(JSON.stringify(s));
-const pad=i=>String(i).padStart(2,'0');
-const ym=(year,n)=>year+'-'+pad(n);
-function solve(s,date,i=0){
-  s.study.subject=Daily.subjects[i%4];
-  const unit=S.list(s.study)[0],q=unit.questions[0];
-  const t=S.begin(s.study,unit.id,'from',1,q.id).tasks[0];
-  t.value=q.answer;G.respond(s,t,'check',date);S.advance(s.study);
-  return t;
-}
-function seal(s,key,n=30){
-  let t;
-  for(let i=0;i<n;i++)t=solve(s,key+'-'+pad(1+i%7),i);
-  return t;
-}
-function months(s,year,from=1,to=12){
-  let t;
-  for(let i=from;i<=to;i++)t=seal(s,ym(year,i));
-  return t;
-}
+const {solve,seal,months,ym}=require('./annual-helpers.cjs');
 
 test('年間ミッションの３点は固有の持ち物。星・単元・お話・週・月からは手に入らない',()=>{
   const s=G.initial();months(s,2026,1,11);

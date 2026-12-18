@@ -1,0 +1,208 @@
+/* 王冠のお店 */
+:root{--dolls14:url(assets/dolls14.webp);--crownhair:url(assets/crownhair.webp);--crownroom:url(assets/crownroom.webp)}
+.sheet-dolls14,.sheet-crownhair,.sheet-crownroom{filter:url(#game-alpha)}
+/* ホーム、年間の台紙、ずかん、星のお店からの入り口 */
+.shops,.crown-door,.crown-link,.crown-top,.crown-top h1,.crown-coin,.crown-name,.crown-buttons,.crown-selection,.crown-modes{display:flex;align-items:center;gap:9px}
+.shops{position:absolute;top:22px;right:24px;gap:12px}
+.shops .shop-door{position:relative;inset:auto}
+.crown-door,.crown-link{background:linear-gradient(130deg,#fff5d3,#fffaf0);color:#814015;border:2px solid #e2aa53;box-shadow:0 4px #db9f60,0 6px 12px #87532619}
+.crown-door{border-radius:20px;font-size:19px;padding:4px 13px 6px;position:relative}
+.crown-door span,.crown-link strong{border-radius:16px;color:#713b12;background:#ffebaa;padding:3px 10px;font-size:16px}
+.crown-door.ready:after,.crown-link.ready:after{content:"";position:absolute;right:0;top:-8px;width:10px;height:10px;border:2px solid white;border-radius:50%;background:#1b9b83}
+.crown-link{width:100%;position:relative;gap:8px;border-width:1.5px;border-radius:16px;margin:10px 0 4px;padding:6px 12px;text-align:left;font-size:17px;box-shadow:0 3px #f0d095}
+.crown-link>.year-crown{width:36px;height:36px}
+.crown-link small{display:block;font-size:13px;font-weight:700}
+.crown-link strong{margin-left:auto;font-size:14px;white-space:nowrap}
+.store+.crown-link{margin:16px auto 0;max-width:480px}
+.book .crown-link{margin-bottom:16px}
+.item.crown-locked>.icon{background:#f9dc8e;color:#98401c;fill:#ffc74e}
+.item.crown-locked i{opacity:.88}
+@container (max-width:930px){
+ .shops{position:static;gap:9px}
+ .crown-door{font-size:17px;border-radius:15px;padding:3px 11px 5px;min-height:43px;box-shadow:0 3px #db9f60}
+ .crown-door .year-crown{width:32px;height:32px}
+}
+@container (max-width:655px){
+ .scene-menu,.shops{gap:6px}
+ .scene-menu .grade-prefix{display:none}
+ .shops button{font-size:15px;padding:4px 7px;gap:4px}
+ .shops .shop-sign{height:28px}
+ .shops .year-crown{width:28px;height:28px}
+ .shops button span{font-size:14px;padding:2px 5px}
+}
+@container (max-width:528px){
+ .scene-menu{justify-content:space-evenly}
+ .shops button{display:grid;grid-template-columns:auto 1fr;gap:0 4px;padding:3px 7px;line-height:1.35;font-size:14px;border-width:1.5px}
+ .shops button>svg{grid-row:1/3}
+ .shops button span{justify-self:center;font-size:13px;line-height:1.1;padding:2px 6px}
+ .shops .shop-door .coin svg{width:14px;height:14px}
+ .home-scene .scene-menu .story-switch{font-size:14px;gap:3px;padding-inline:5px}
+}
+@container (max-width:384px){
+ .shops button{font-size:13px;padding-inline:4px}
+ .home-scene .scene-menu .story-switch{font-size:13px;padding-inline:4px}
+ .home-scene .scene-menu .story-switch>.icon:last-child{display:none}
+ .shops .shop-sign{height:23px}
+ .shops .year-crown{width:22px;height:22px}
+}
+@container (max-width:322px){
+ .shops .shop-sign,.shops .year-crown{display:none}
+ .shops button{display:flex;flex-direction:column;font-size:13px;min-width:74px;min-height:44px}
+ .home-scene .scene-menu .story-switch>.icon{display:none}
+}
+/* おためしと、王冠の残り */
+body[data-view=crown] .shell{width:min(1130px,94vw)}
+body[data-view=crown] .header{margin-bottom:6px}
+.crown-store{--brown:#804223;--edge:#eabc77;--wine:#933f5d;margin:auto}
+.crown-top,.crown-name{justify-content:space-between}
+.crown-top{margin:4px 4px 15px}
+.crown-top h1,.crown-done h1{color:#834416;letter-spacing:.04em}
+.crown-top h1{font-size:clamp(23px,2.4vw,34px)}
+.crown-top h1>.year-crown{width:1.7em;height:1.7em}
+.crown-top rt{font-size:.42em}
+.crown-wallet{min-height:46px;color:#804116;font-size:15px;background:#fffdf7;border:1.7px solid var(--edge);border-radius:17px;box-shadow:0 3px #eecb90;padding:5px 12px}
+.crown-coin{display:inline-flex;font-size:21px;gap:4px;font-variant-numeric:tabular-nums}
+.crown-coin .year-crown,.crown-earn .year-crown{width:29px;height:29px}
+.crown-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,48%);align-items:start;gap:21px}
+.crown-fitting{min-width:0;position:sticky;top:8px;text-align:center}
+.crown-name{margin:5px 6px 11px;gap:6px}
+.crown-name h2{color:#653d75;font-size:clamp(18px,2vw,25px);line-height:1.5}
+.crown-name b{font-size:15px;border-radius:15px;background:#ffebb6;padding:4px 11px;color:var(--brown);white-space:nowrap}
+.crown-fitting .frame,.crown-done .frame{border-color:#efc581;box-shadow:0 5px #e9be8559;padding:7px}
+.crown-fitting .frame:after{content:"おためし";position:absolute;left:16px;top:16px;pointer-events:none;background:#fffcf0ed;border:1px solid #dfae78;border-radius:13px;font-size:13px;padding:4px 10px;color:#7d491e}
+.crown-selection{justify-content:center;flex-wrap:wrap;gap:5px;margin:15px auto 0}
+.crown-selection span{border-radius:14px;padding:5px 11px;background:#fbe3e6;color:#8b3c59;font-size:14px}
+.crown-selection span:nth-child(2){background:#ede2fc;color:#674184}
+.crown-selection span:last-child{background:#d9f2e7;color:#1b6556}
+.crown-hint,.crown-away,.crown-instructions,.crown-confirm p,.crown-record p{font-size:15px;text-align:center;line-height:1.65;text-wrap:pretty}
+.crown-hint{color:#74431e;margin:12px 0 8px}
+.crown-away,.crown-confirm .crown-away{color:#755267;font-size:14px;margin:12px 0 0}
+.crown-buttons{justify-content:center;gap:12px}
+.crown-buttons button{min-height:49px;padding:9px 17px;gap:5px;border-radius:16px;font-size:17px}
+.crown-wish{background:#fff5f7;color:var(--wine);border:1.5px solid #eca5b5;box-shadow:0 3px #eaafbc}
+.crown-wish.on{background:#ffdee7}
+.crown-wish.on .icon,.crown-recall .icon{fill:#ed7b95}
+.crown-recall{margin-top:9px;color:var(--wine);border-color:#f5b2bd}
+.crown-instructions{margin:16px auto 0;color:#73505f}
+/* ４つのテーマと、好きな品を選べる３段の棚 */
+.crown-stock{min-width:0;padding:0 15px 16px;background:#fffefa;border-radius:26px;border:2px solid var(--edge);box-shadow:var(--shadow)}
+.crown-awning{height:24px;margin:-1px -16px 19px;position:relative;border-radius:23px 23px 4px 4px;
+ background:repeating-linear-gradient(90deg,#a978b6 0 10%,#ffe4a4 10% 20%);box-shadow:inset 0 3px #fff5}
+.crown-awning:after{content:"";position:absolute;inset:auto 0 -10px;height:16px;background:inherit;mask:radial-gradient(ellipse 49% 93% at top,#000 99%,transparent) 0 1px/10% 100%}
+.crown-modes{background:#f6e9f3;border-radius:15px;padding:4px;gap:3px;margin-bottom:12px}
+.crown-modes button{flex:1;min-height:40px;font-size:16px;border-radius:12px;color:#74496d}
+.crown-modes button.on{background:white;box-shadow:0 2px 5px #9745632b;color:#692f65}
+.crown-modes b{border-radius:20px;padding:1px 7px;background:#eed4ea;font-size:14px}
+.crown-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.ct-0{--tint:#daf5f3;--shade:#147575}
+.ct-1{--tint:#e6e4ff;--shade:#60499a}
+.ct-2{--tint:#ffe2e8;--shade:#ab3c5d}
+.ct-3{--tint:#e0f4db;--shade:#377344}
+.crown-theme{background:var(--tint);color:var(--shade);border:1.5px solid transparent;border-radius:13px;font-size:14px;gap:3px;min-height:39px}
+.crown-theme[aria-pressed=true]{border-color:var(--shade)}
+.crown-row h3{font-size:15px;display:flex;align-items:center;gap:9px;color:var(--brown);margin:8px 1px 5px}
+.crown-row h3:after{content:"";flex:1;border-top:1.5px dashed #ecd2ac}
+.crown-good{position:relative;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);align-content:start;gap:2px;background:#fffaf3;border:1.5px solid #f0d7c3;border-radius:16px;padding:4px 2px 5px;box-shadow:0 3px #efdfd1}
+.crown-good i,.crown-basket i{display:flex;align-items:center;justify-content:center;container-type:size;width:96%;height:clamp(64px,9svh,84px)}
+:is(.crown-good,.crown-basket) i>.sprite{width:min(100cqw,calc(100cqh * var(--ratio)))}
+.crown-good b,.crown-basket b{font-size:14px;line-height:1.35;letter-spacing:-.04em;word-break:keep-all;overflow-wrap:anywhere}
+.crown-good.chosen{background:var(--tint);color:var(--shade);border-color:var(--shade);box-shadow:0 3px var(--shade),inset 0 0 0 1px var(--shade)}
+.crown-good>.icon,.crown-good small{position:absolute;top:3px;right:3px;border-radius:15px;background:var(--shade);color:white}
+.crown-good>.icon{width:21px;height:21px;padding:2px}
+.crown-good small{font-size:11px;padding:1px 5px}
+.crown-good:disabled{opacity:1;background:#f7f2ed;box-shadow:none;border-style:dashed}
+.crown-good:disabled i{opacity:.48;filter:grayscale(.3)}
+.crown-good:disabled b{color:#776475}
+@media(hover:hover){.crown-grid button:not(:disabled):hover{border-color:var(--shade)}}
+/* 購入前の確認と、買ったセットの記録 */
+.crown-confirm,.crown-record{text-align:center}
+.crown-confirm .confirm{margin-top:16px}
+.crown-basket{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.crown-basket>span{display:flex;flex-direction:column;align-items:center;gap:5px}
+.crown-basket i{height:108px}
+.crown-record .checkout-sum{margin-top:0}
+.crown-record .crown-earn{margin:8px auto 2px;color:#7c481b;border-color:#ebc686;box-shadow:0 3px #f0d095}
+.crown-record h3{margin:18px auto 6px;font-size:19px}
+.crown-record>.plain:last-child{margin:14px auto 2px}
+.crown-order{display:flex;background:#fff5e3;width:100%;border-radius:16px;margin:8px auto 0;padding:9px 8px;box-shadow:0 2px #efd4b1}
+.crown-order i{height:60px}
+.crown-order b{font-size:13px}
+.crown-done h1{display:flex;align-items:center;justify-content:center;gap:7px}
+.crown-done .done-bar .next{font-size:17px;padding:10px 17px}
+@media(max-width:1080px){
+ .crown-panels{gap:13px;grid-template-columns:minmax(0,1fr) minmax(0,50%)}
+ .crown-stock{padding-inline:10px}
+ .crown-awning{margin-inline:-11px}
+ .crown-grid{gap:7px}
+ .crown-good b,.crown-selection span{font-size:13px}
+ .crown-selection span{padding:4px 7px}
+ .crown-good i{height:70px}
+}
+@media(max-width:840px){
+ .crown-store{max-width:570px}
+ .crown-panels{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .crown-top{margin:4px 2px 8px}
+ .crown-fitting{z-index:2;position:static;background:#fff8ef;padding:0 0 9px;border-radius:20px}
+ .crown-fitting .frame{margin:auto;padding:4px;max-width:max(330px,57svh)}
+ .crown-name{margin:2px 5px 7px}
+ .crown-name b{font-size:13px}
+ .crown-selection{margin-top:10px}
+ .crown-hint,.crown-away{margin:8px 0 4px;font-size:13px}
+ .crown-buttons button{font-size:15px;min-height:43px;padding:6px 12px}
+ .crown-recall{min-height:33px;margin-top:4px;padding:4px 10px;font-size:13px}
+ .crown-row h3{margin-top:7px}
+ .crown-instructions{font-size:14px;text-wrap:balance}
+}
+@media(max-width:840px) and (min-height:540px){
+ .crown-fitting{position:sticky;top:0;padding-top:3px;box-shadow:0 4px 10px #9b695b13}
+ .crown-stock button{scroll-margin-top:62svh}
+}
+/* 縦の短いスマホは見出しだけを上に送り、家具の段でも試着が見えるようにする。 */
+@media(max-width:840px) and (min-height:540px) and (max-height:689px){
+ .crown-fitting{top:-36px}
+ .crown-fitting .frame{max-width:51svh}
+ .crown-stock button{scroll-margin-top:68svh}
+}
+@media(max-width:540px){
+ .crown-link{padding:6px 8px;gap:5px;font-size:15px}
+ .crown-link small,.crown-link strong{font-size:12px}
+ .crown-link strong{padding-inline:6px}
+ .crown-link>.year-crown{width:31px;height:31px}
+ .crown-top h1{font-size:21px;gap:3px;letter-spacing:0}
+ .crown-wallet{font-size:13px;min-height:41px;padding:5px 8px;gap:5px;border-radius:14px}
+ .crown-coin{font-size:18px}
+ .crown-coin .year-crown{width:24px;height:24px}
+ .crown-buttons{gap:8px}
+ .crown-fitting .frame:after{font-size:11px;top:10px;left:10px;padding:3px 6px}
+ .crown-stock{border-radius:20px;padding:0 7px 11px}
+ .crown-awning{border-radius:19px 19px 4px 4px;margin:0 -8px 15px;height:17px}
+ .crown-grid{gap:5px}
+ .crown-modes{margin-bottom:8px}
+ .crown-modes button{font-size:15px;min-height:38px}
+ .crown-theme{font-size:13px;gap:1px}
+ .crown-good{border-radius:12px;padding-inline:1px}
+ .crown-good b,.crown-selection span,.crown-basket b{font-size:12px}
+ .crown-selection{gap:3px}
+ .crown-selection span{padding:4px 5px}
+ .crown-good i{height:clamp(54px,16vw,75px)}
+ .crown-basket i{height:80px}
+ .crown-order i{height:54px}
+ .crown-order{gap:3px;padding-inline:4px}
+ .crown-good>.icon{top:1px;right:1px;width:18px;height:18px}
+ .crown-good small{top:1px;right:1px;font-size:10px}
+ .crown-confirm p,.crown-record p{font-size:14px}
+ .crown-confirm .confirm button,.crown-done .done-bar .next{font-size:15px;padding:9px 12px}
+ .crown-done .done-bar{gap:8px}
+}
+@media(max-width:389px){
+ .crown-top h1{font-size:19px}
+ .crown-wallet{font-size:12px;padding-inline:5px;gap:4px}
+ .crown-wallet .year-crown,.crown-theme .icon{display:none}
+ .crown-selection span{padding-inline:3px;letter-spacing:-.06em}
+ .crown-buttons button{font-size:14px;padding-inline:9px;gap:3px}
+ .crown-confirm .confirm{gap:7px}
+ .crown-name h2{font-size:17px}
+ .crown-name b{padding-inline:7px}
+ .crown-good b{letter-spacing:-.07em}
+ .crown-link>.icon{display:none}
+}
