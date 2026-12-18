@@ -1,4 +1,4 @@
-// デイリー・ウィークリー・マンスリー共通の一時ブラウザ、時計、学習データと操作。
+// 毎日・毎週・毎月・年間ミッション共通の一時ブラウザ、時計、学習データと操作。
 const a=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {G,S,Daily}=require('../scripts/load.cjs');

@@ -1,13 +1,16 @@
 // 月の目標と季節のアルバム。目標は常に今月、プレビューは12か月から選べる。
 'use strict';
-function MonthlyView({btn,icon,room,tile}){
+function seasonSeal(tile,i,earned=false){
+  return `<span class="season-seal season-${i+1}${earned?' earned':''}" aria-hidden="true"><i>${tile(Monthly.sets[i].ids[2])}</i></span>`;
+}
+function MonthlyView({btn,icon,room,tile,yearLink}){
   const M=Monthly,sets=SetView({btn,icon,room,tile},M,'season');
   const info=s=>M.status(s,Game.day());
   const name=i=>i+1+'月';
   const title=i=>name(i)+'　'+M.sets[i].title;
   const remaining=(s,id)=>info(s).seasons[M.items[id].index].available;
   const look=i=>'season-'+(i+1);
-  const seal=(i,earned=false)=>`<span class="season-seal ${look(i)}${earned?' earned':''}" aria-hidden="true"><i>${tile(M.sets[i].ids[2])}</i></span>`;
+  const seal=(i,earned)=>seasonSeal(tile,i,earned);
   function entry(s,compact=false){
     const d=info(s),m=d.month;
     const hint=d.available?`あわせて ${d.available}こ えらべる！`:m.complete?'シールを ゲット！':name(m.index)+'の 限定品';
@@ -57,6 +60,7 @@ function MonthlyView({btn,icon,room,tile}){
       </ol>
       <div class="week-start">${btn('study',icon('book',19)+'教科・単元','primary')+btn('start','お話をとく'+icon('arrow',18),'plain')}</div>
       ${btn('seasonHistory',seal(m.index,m.complete)+`<span>季節のアルバム</span><b>シール ${d.stickers}まい</b>`+icon('right',17),'week-history-link')}
+      ${yearLink(d)}
     </section>`;
   }
   function shelf(s,d,index,id){
@@ -102,6 +106,7 @@ function MonthlyView({btn,icon,room,tile}){
     return `<div class="season-history">
       <div class="season-year">${arrow(-1)}<h3>${year}年　シール ${earned} / 12</h3>${arrow(1)}</div>
       <p>３つ クリアで シールが つくよ。<wbr>月を おすと プレゼントを 見られるよ。</p>
+      ${yearLink(d)}
       <div class="season-stamps">${M.sets.map((set,i)=>{
         const m=rows.find(row=>row.index===i);
         const got=m?.complete,live=year===now&&i===d.featured;

@@ -1,15 +1,16 @@
-// 週・月どちらの限定品も、プレビューでは部屋のコピーだけを変更する。
+// 週・月・年のプレゼントのプレビューでは部屋のコピーだけを変更する。
 'use strict';
 // ホームと単元一覧で同じ進み具合を表示。幅の狭い画面では短いヒントを使う。
-function missionEntry(btn,icon,{action,label,art,done,hint,shortHint=hint,style='',compact}){
-  const period={daily:'day',weekly:'week',monthly:'month'}[action];
+function missionEntry(btn,icon,{action,label,art,done,total=3,hint,shortHint=hint,style='',compact}){
+  const period={daily:'day',weekly:'week',monthly:'month',annual:'year'}[action];
+  const word=action==='annual'?'ミッション':'のミッション';
   const cls=action==='daily'&&compact?'daily-progress':(action==='daily'?'daily':period)+'-entry';
   return btn(action,`${art}<span class="mission-copy ${period}-summary">
-      <strong><span>${label}<span class="mission-word">のミッション</span></span><em>${done}/3</em></strong>
+      <strong><span>${label}<span class="mission-word">${word}</span></span><em>${done}/${total}</em></strong>
       <small class="mission-hint">${hint}</small><small class="mission-short">${shortHint}</small>
     </span>${icon('right',17)}`,
     `mission-entry ${cls} ${style}${compact?' is-short':''}`,'',
-    `aria-label="${label}のミッション　${done}/3　${hint}"`);
+    `aria-label="${label}${word}　${done}/${total}　${hint}"`);
 }
 function SetView({btn,icon,room,tile},catalog,prefix){
   const G=Game,{sets}=catalog;
@@ -20,7 +21,7 @@ function SetView({btn,icon,room,tile},catalog,prefix){
     return {look,hidden,parts};
   }
   const caption=hidden=>hidden.length?`<p class="week-hidden">${hidden.map(i=>G.equipment[i]).join('、')}は しまうよ。あとで また出せるよ。</p>`:'';
-  function shelf(s,index,id,{available,claimed,title,art,label,subtitle,name,guide,links='',extra=''}){
+  function shelf(s,index,id,{available,claimed,title,art,label,subtitle,name,guide,links='',extra='',heading=''}){
     const set=sets[index],{look,hidden,parts}=preview(s,index,id);
     const owned=parts.every(k=>G.owned(s,k));
     const action=owned?button('Use',icon('check',20)+(id?'これを つかう':'セットで つかう'),'primary',id||'set'):
@@ -31,13 +32,14 @@ function SetView({btn,icon,room,tile},catalog,prefix){
         'week-item'+(active?' selected':'')+(mine?' mine':''),k,`aria-pressed="${active}"`);
     }).join('');
     const help=id?guide:available?'すきなものを １つ えらんでね。':'気になる ものを おして ためそう！';
-    return `<section class="week-shelf week-panel ${extra}" aria-label="${label}">
-      <div class="week-section-head"><h2>${art}${title}</h2>
+    const head=heading||`<div class="week-section-head"><h2>${art}${title}</h2>
         ${button('Collection',`ぜんぶ ${claimed}/${catalog.ids.length}`+icon('down',15),'week-all','',`aria-label="${sets.length}セットの一覧。${claimed} / ${catalog.ids.length}点"`)}</div>
       <div class="week-switch">
         ${button('Move',icon('back',21),'month-arrow','-1','aria-label="前のセット"')}
         <div aria-live="polite"><small>${subtitle}</small><h3>${name||set.title}</h3></div>
-        ${button('Move',icon('right',21),'month-arrow','1','aria-label="次のセット"')}</div>
+        ${button('Move',icon('right',21),'month-arrow','1','aria-label="次のセット"')}</div>`;
+    return `<section class="week-shelf week-panel ${extra}" aria-label="${label}">
+      ${head}
       <div class="week-scene">${room(look)}
         <span>${id?'おためし':'３点セット'}</span></div>
       <div class="week-items">${cards}</div>

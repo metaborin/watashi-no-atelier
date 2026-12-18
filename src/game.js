@@ -6,6 +6,7 @@ const Game = (() => {
     ...Object.fromEntries(StarShop.ids.map(id=>[id,StarShop.items[id].name])),
     ...Object.fromEntries(Weekly.ids.map(id=>[id,Weekly.items[id].name])),
     ...Object.fromEntries(Monthly.ids.map(id=>[id,Monthly.items[id].name])),
+    ...Object.fromEntries(Annual.ids.map(id=>[id,Annual.items[id].name])),
     violet:'すみれの服',mint:'ミントの服',berry:'いちごの服',sky:'星空のドレス',
     sunny:'ひまわりの服',sailor:'マリンの服',forest:'森のドレス',snow:'雪のドレス',
     overalls:'デニムつなぎ',sakura:'さくらの着物',baker:'パン屋さん',mermaid:'貝がらドレス',
@@ -30,11 +31,12 @@ const Game = (() => {
     trophy:[52,96,12],
     ...Object.fromEntries(StarShop.categories.furniture.map(id=>[id,StarShop.items[id].place])),
     ...Object.fromEntries(Weekly.categories.furniture.map(id=>[id,Weekly.items[id].place])),
-    ...Object.fromEntries(Monthly.categories.furniture.map(id=>[id,Monthly.items[id].place]))
+    ...Object.fromEntries(Monthly.categories.furniture.map(id=>[id,Monthly.items[id].place])),
+    ...Object.fromEntries(Annual.categories.furniture.map(id=>[id,Annual.items[id].place]))
   };
   const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow','overalls','sakura','baker','mermaid','raincoat','kitten','apple','petal'];
-  outfits.push(...StarShop.categories.dress,...Weekly.categories.dress,...Monthly.categories.dress);
-  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle,...Weekly.categories.hairstyle,...Monthly.categories.hairstyle];
+  outfits.push(...StarShop.categories.dress,...Weekly.categories.dress,...Monthly.categories.dress,...Annual.categories.dress);
+  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle,...Weekly.categories.hairstyle,...Monthly.categories.hairstyle,...Annual.categories.hairstyle];
   const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries'];
   const mats=['lilac','peach','leaf','none'];
   const themes=['room','garden','night'];
@@ -50,6 +52,7 @@ const Game = (() => {
     if(!Object.hasOwn(equipment,id))return false;
     if(Weekly.has(id))return s.weekly.claimed.includes(id);
     if(Monthly.has(id))return s.monthly.claimed.includes(id);
+    if(Annual.has(id))return Annual.status(s).unlocked;
     if(StarShop.has(id))return s.shop.bought.includes(id);
     if(id==='trophy')return s.studyGifts.length===prizes.length;
     if(prizes.includes(id))return s.studyGifts.includes(id);
@@ -127,6 +130,7 @@ const Game = (() => {
       Daily.record(s,task,subject,today);
       Weekly.check(s,task,today,week);
       Monthly.check(s,task,today,month);
+      Annual.check(s,task);
     }
     if(task.qid){Study.record(s.study,task,today);return task.status}
     const id=task.id;

@@ -179,7 +179,7 @@ async function allItems(b){
   for(const id of G.prizes)a.ok(G.claimStudy(full,id));
   for(const id of Weekly.ids)a.ok(Weekly.claim(full,id));
   await p.setViewportSize({width:320,height:568});await load(full);
-  a.equal(await p.locator('.count b').innerText(),'115');
+  a.equal(await p.locator('.count b').innerText(),'118');
   a.ok(await p.locator('.header').evaluate(el=>el.scrollWidth<=el.clientWidth));
   await p.close();
   console.log('Every seasonal item and sticker, 12 collections, room arrangement, undo, reload, no stars spent OK');

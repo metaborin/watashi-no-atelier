@@ -8,83 +8,73 @@
 .sheet-seasonfirst{filter:url(#season-alpha)}
 
 
-/* 今日・今週・今月の進み具合。学習のまとめでは画面より狭い枠に入る。 */
-.mission-links{container:missions / inline-size;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:14px;min-width:0}
+/* ４つの入口。まとめ画面など狭い枠では、進み具合を２列に折り返す。 */
+.mission-links{container:missions / inline-size;display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px;min-width:0}
 .mission-links.compact{margin:14px 0 0}
+.mission-links .mission-entry{flex:1 0 22%}
 .mission-entry{--border:#ebba9d;--paper:#fff1d4;--tint:#fff2ec;--badge:#ad4e68;--note:#89532d;--title:#604368;
-  display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;min-height:59px;gap:9px;padding:5px 13px;
+  display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;min-height:59px;gap:7px;padding:5px 10px;
   color:var(--title);background:linear-gradient(115deg,var(--paper),#fffdf9 56%,var(--tint));border:1.6px solid var(--border);
   border-radius:19px;box-shadow:0 3px color-mix(in srgb,var(--border),transparent 40%)}
 .week-entry{--border:#cbb2e2;--paper:#f1e6ff;--tint:#fff0fa;--badge:#8357a0;--note:#804d77;--title:#634482}
 .month-entry,.mission-entry.complete{--border:#99d2c1;--paper:#dff9eb;--tint:#f3fae3;--badge:#257663;--note:#336a54;--title:#295e60}
+.year-entry{--border:#eeb769;--paper:#fff0bd;--tint:#ffefd5;--badge:#995315;--note:#83521d;--title:#814718}
 .mission-entry.ready{--tint:#fff3cc;--note:#a03e41}
-.mission-entry.is-short{border-radius:15px;min-height:46px;padding:6px 10px}
+.mission-entry.is-short{border-radius:15px;min-height:46px;padding:6px 9px}
 .mission-copy{display:block;min-width:0;flex:1;text-align:left}
-.mission-copy strong{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.4;white-space:nowrap}
-.mission-copy em{font-size:15px;letter-spacing:.04em;font-style:normal;color:white;padding:1px 10px;border-radius:18px;background:var(--badge)}
-.mission-copy small{display:block;font-size:13px;line-height:1.5;color:var(--note);text-wrap:pretty}
+.mission-copy strong{display:flex;align-items:center;gap:6px;font-size:16px;line-height:1.4;white-space:nowrap}
+.mission-copy em{font-size:14px;letter-spacing:.02em;font-style:normal;color:white;padding:1px 7px;border-radius:18px;background:var(--badge)}
+.mission-copy small{display:block;font-size:12px;line-height:1.5;color:var(--note);text-wrap:pretty}
 .mission-copy .mission-short{display:none}
-.mission-entry>:first-child{width:40px;height:40px;flex:none}
+.mission-entry>:first-child{width:34px;height:34px;flex:none}
 .mission-entry.is-short>:first-child{width:30px;height:30px}
-.is-short .mission-copy strong{font-size:16px}
 .compact .mission-copy small{display:none}
 .book .mission-entry+.summary{margin-top:15px}
 .book .mission-entry{flex-wrap:wrap}
 .book .mission-entry .mission-copy strong{white-space:normal}
-.is-short .mission-copy em{font-size:14px}
-@container missions (max-width:990px){
- .mission-entry{gap:6px;padding-inline:9px}
- .mission-entry>:first-child{width:33px;height:33px}
- .mission-copy strong{font-size:16px;gap:6px}
- .mission-copy em{font-size:14px;padding-inline:8px}
- .mission-copy small{font-size:12px}
-}
-@container missions (max-width:880px){
- .mission-entry,.mission-entry.is-short{gap:5px;padding-inline:7px}
+@container missions (max-width:1089px){
  .mission-entry>.icon{display:none}
- .mission-copy strong,.is-short .mission-copy strong{font-size:15px;gap:5px}
- .mission-copy em,.is-short .mission-copy em{font-size:13px;padding-inline:7px}
+}
+@container missions (max-width:994px){
+ .mission-entry,.mission-entry.is-short{gap:5px;padding-inline:7px}
+ .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:28px;height:28px}
+ .mission-copy strong{font-size:14px;gap:5px}
+ .mission-copy em{font-size:13px;padding-inline:6px}
  .mission-entry .mission-hint{display:none}
  .mission-copy .mission-short{display:block}
  .is-short .mission-copy .mission-short{display:none}
 }
-@container missions (max-width:730px){
- .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:29px;height:29px}
- .mission-copy strong,.is-short .mission-copy strong{font-size:14px}
- .mission-copy em,.is-short .mission-copy em{font-size:12px;padding-inline:5px}
-}
-@container missions (max-width:670px){
+@container missions (max-width:870px){
  .mission-word{display:none}
  .mission-entry,.mission-entry.is-short{justify-content:center;border-radius:15px}
  .mission-copy{flex:none}
- .mission-copy strong,.is-short .mission-copy strong{font-size:16px;gap:7px}
- .mission-copy em,.is-short .mission-copy em{font-size:13px;padding:1px 8px}
- .mission-entry>:first-child{width:33px;height:33px}
+ .mission-copy strong{font-size:16px;gap:7px}
+ .mission-entry>:first-child{width:31px;height:31px}
 }
-@container missions (max-width:470px){
- .mission-entry,.mission-entry.is-short{padding:5px 3px;gap:2px 4px;min-height:53px;display:grid;
-   grid-template-columns:auto auto;align-content:center;justify-items:center}
- .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:24px;height:24px}
- .mission-copy{display:contents}
- .mission-copy strong,.is-short .mission-copy strong{font-size:15px;gap:4px}
- .mission-copy em,.is-short .mission-copy em{font-size:12px;padding-inline:5px}
- .mission-copy small{grid-column:1/-1;font-size:11px;line-height:1.4;white-space:nowrap}
- .mission-entry.is-short{min-height:42px}
+@container missions (max-width:620px){
+ .mission-links .mission-entry{flex-basis:46%;min-height:48px;padding-block:3px}
+ .mission-entry>.icon{display:block;margin-left:auto}
+ .mission-entry,.mission-entry.is-short{justify-content:flex-start;padding-inline:11px;gap:8px}
+ .mission-links .mission-entry.is-short{min-height:41px}
+ .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:28px;height:28px}
+ .mission-copy small{font-size:11px;line-height:1.4}
 }
-@container missions (max-width:333px){
- .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:21px;height:21px}
- .mission-entry,.mission-entry.is-short{padding-inline:1px;gap:2px;min-height:48px}
- .mission-entry.is-short{min-height:40px}
- .mission-copy strong,.is-short .mission-copy strong{font-size:14px;gap:3px}
- .mission-copy em,.is-short .mission-copy em{font-size:11px;padding-inline:4px}
- .mission-copy small{font-size:10px}
+@container missions (max-width:393px){
+ .mission-entry,.mission-entry.is-short{padding-inline:7px;gap:5px}
+ .mission-entry>.icon{display:none}
+ .mission-copy{flex:1}
+ .mission-copy strong{justify-content:space-between;font-size:15px;gap:3px}
+ .mission-copy em{font-size:12px}
+ .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:25px;height:25px}
 }
-@container missions (max-width:287px){
- .mission-entry.is-short>:first-child{display:none}
- .mission-entry.is-short{display:flex}
+@container missions (max-width:300px){
+ .mission-entry,.mission-entry.is-short{padding-inline:5px}
+ .mission-entry.is-short>:first-child{width:20px;height:20px}
+ .mission-copy strong{font-size:14px}
+ .mission-copy em{font-size:11px;padding-inline:5px}
 }
 @media(max-width:700px){
- .mission-links,.mission-links.compact{gap:6px}
+ .mission-links,.mission-links.compact{gap:7px}
  .mission-links:not(.compact){margin-bottom:10px}
  .book .mission-entry{padding:6px;gap:4px}
  .book .mission-entry .mission-copy strong{font-size:14px;gap:5px}

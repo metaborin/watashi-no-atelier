@@ -1,0 +1,101 @@
+/* 年間ミッションの３点セット「四季の花時計」 */
+:root{--yearbook:url(assets/yearbook.webp)}
+.sheet-yearbook{filter:url(#game-alpha)}
+.year-crown{display:block;flex:none;width:39px;height:39px;filter:drop-shadow(0 2px 0 #b7742426)}
+.year-entry.won{--paper:#ffdc7c;--tint:#ffe8b9}
+.item.year-locked>.icon{background:#ffe1a2;color:#904508;fill:#ffbd42}
+.item.year-locked i{opacity:.9}
+.year-link{width:100%;margin-top:11px;border-radius:16px;padding:6px 10px;gap:7px;
+  background:linear-gradient(110deg,#ffefc0,#fff8e7);color:#874715;border:1.5px solid #edbd69;box-shadow:0 3px #edcc9d;font-size:16px}
+.year-link b{margin-left:auto;border-radius:15px;background:#fffdf3;padding:4px 9px;font-size:14px}
+.year-link .year-crown,.year-alert .year-crown{width:32px;height:32px}
+.season-album .year-link{margin:0 0 15px}
+.week-alert.year-alert{background:linear-gradient(110deg,#ffe196,#fff4d1);color:#784014;border:1.5px solid #eba838;box-shadow:0 3px #dc994c}
+.year-alert small{color:#794021}
+body[data-view="annual"] .shell{width:min(1090px,94vw)}
+.annual-page .week-title{color:#84461e}
+.annual-page .week-title .year-crown{width:54px;height:50px}
+.annual-page .week-title>span{background:#fff0c5;border:1.5px solid #edbe66;color:#864611}
+.annual-page .week-panel{border-color:#ebbb68;background:#fffefa;box-shadow:0 5px #c994412a,0 11px 28px #a6622c10}
+.annual-page .week-panel:before{background:repeating-linear-gradient(-46deg,#ef9cb0 0 15px,#fff1ce 15px 30px,#71c2b0 30px 45px,#ffe0a1 45px 60px)}
+.annual-page .week-section-head h2{color:#82501f}
+.annual-page .week-ratio{background:#9c561d;color:#fff9ec;white-space:nowrap}
+.annual-page.unlocked .week-ratio{background:#1b776b}
+.year-hint,.year-goal{text-align:center;line-height:1.65;text-wrap:pretty}
+.year-hint{margin:8px 0 13px;color:#765244;font-size:15px}
+.year-round,.year-months,.year-month small,.year-reward-title span{display:flex;align-items:center;justify-content:center}
+.year-round{margin-top:8px;gap:12px;font-size:16px;color:#7d4621}
+.year-round .month-arrow{background:#fff7e2;color:#975316;border-color:#e7b762}
+.year-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;align-items:stretch}
+.year-month{flex-direction:column;gap:3px;position:relative;padding:6px 2px;border-radius:17px;
+  background:#fffcf7;border:1.5px dashed #e8d2c8;color:#735d61;box-shadow:0 2px #9b745819}
+.year-month.won{background:var(--soft);border:1.5px solid var(--light-edge);color:var(--accent);box-shadow:0 3px #74548223}
+.year-month.current{border:2px solid var(--deep);background:var(--soft);padding:5px 1px}
+.year-month b{font-size:15px}
+.year-month .season-seal{width:56px;height:56px;margin:1px 0 3px}
+.year-month:not(.won) .season-seal{box-shadow:none;border-style:dashed}
+.year-month:not(.won) .season-seal i{filter:grayscale(.65);opacity:.45}
+.year-month small{font-size:12px;gap:2px}
+.year-month.won small{color:#17664b}
+.year-month.current:not(.won) small{font-weight:700;color:var(--accent)}
+.year-goal{font-size:15px;margin:14px auto 6px;color:#236954}
+.year-start{width:100%;padding:6px 15px;min-height:45px;font-size:17px;margin-bottom:5px}
+.year-start .season-seal{width:28px;height:28px;box-shadow:none}
+.annual-page .year-shelf{background:linear-gradient(152deg,#fff4d4,#fffdf8 38%,#fff9ed)}
+.annual-page .week-shortcut{background:#fff1cb;color:#87501e;border-color:#ebbb68;box-shadow:0 3px #eaca91}
+.year-reward-title{text-align:center;margin:0 0 13px}
+.year-reward-title span{gap:6px;font-size:15px;color:#944929}
+.year-reward-title h2{font-size:28px;color:#11695f;line-height:1.4;margin:12px 0 2px;letter-spacing:.07em}
+.year-reward-title h2 rt{font-size:11px;letter-spacing:.1em}
+.year-reward-title p{font-size:15px;line-height:1.5;color:#795041;text-wrap:pretty}
+.annual-page .week-scene .scene{box-shadow:0 0 0 3px #fff9e1,0 0 0 4px #edbe65}
+.annual-page .week-items{margin-top:17px}
+.annual-page .week-item.selected{background:#fff4cc}
+.annual-page .week-action{margin-bottom:2px}
+.annual-page .week-rules{color:#735143}
+@media(min-width:841px) and (max-width:1060px){
+ .year-month .season-seal{width:49px;height:49px}
+ .year-hint,.year-goal,.year-reward-title p{font-size:14px}
+ .year-reward-title h2{font-size:24px}
+}
+@media(max-width:840px){
+ .annual-page .week-shortcut{margin-bottom:14px}
+ .year-months{gap:9px 7px}
+}
+@media(max-width:550px){
+ .season-album .season-history p{margin:5px 0 7px}
+ .season-album .season-stamp{padding-block:4px;gap:2px}
+ .season-album .year-link{margin-bottom:10px}
+ .year-link{font-size:14px;padding:5px 8px;gap:5px}
+ .year-link .year-crown{width:26px;height:26px}
+ .year-link b{font-size:12px;padding:3px 7px}
+ .annual-page .week-title h1{font-size:21px;gap:6px}
+ .annual-page .week-title .year-crown{width:36px;height:36px}
+ .annual-page .week-title>span{font-size:13px;padding:6px 10px}
+ .year-hint,.year-goal,.year-reward-title p{font-size:13px}
+ .year-hint{margin:5px auto 10px}
+ .year-goal{margin:11px auto 5px}
+ .year-start{font-size:16px;padding-block:6px}
+ .year-months{gap:8px 6px}
+ .year-month{gap:2px;border-radius:14px;padding-block:4px}
+ .year-month.current{padding-block:3px}
+ .year-month .season-seal{width:44px;height:44px}
+ .year-month b{font-size:14px}
+ .year-month small{font-size:11px}
+ .year-reward-title span{font-size:14px}
+ .year-reward-title h2{font-size:23px;margin-top:10px}
+ .year-reward-title h2 rt{font-size:10px}
+ .annual-page .week-items{margin-top:13px}
+ .annual-page .week-item b{font-size:11.5px}
+}
+@media(max-width:370px){
+ .year-month .season-seal{width:39px;height:39px}
+ .year-month small{font-size:10px;gap:1px}
+ .year-months{gap:7px 5px}
+ .annual-page .week-item b{font-size:10.5px;letter-spacing:-.05em}
+ .annual-page .week-title h1{font-size:18px;gap:3px}
+ .annual-page .week-title .year-crown{width:31px;height:31px}
+ .annual-page .week-title>span{font-size:12px;padding:5px 8px}
+ .year-hint,.year-goal,.year-reward-title p{font-size:12px}
+ .year-link{font-size:13px}
+}

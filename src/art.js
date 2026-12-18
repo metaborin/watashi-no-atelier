@@ -19,7 +19,8 @@ const Art=(()=>{
     delete:'<path d="M9 5h12v14H9l-7-7Zm3 4 6 6m-6 0 6-6"/>',
     info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9.2v.3"/>',
     save:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
-    heart:'<path d="M12 21 3 12a6 6 0 0 1 9-8 6 6 0 0 1 9 8Z"/>'
+    heart:'<path d="M12 21 3 12a6 6 0 0 1 9-8 6 6 0 0 1 9 8Z"/>',
+    crown:'<path d="m2 6 5 4 5-7 5 7 5-4-2 11H4zM5 21h14"/>'
   };
   function icon(name,z=22){return `<svg class="icon" aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`}
   const sheets={dolls:[1983,793],dolls2:[1983,793],dolls3:[1983,793],dolls4:[1983,793],
@@ -27,7 +28,7 @@ const Art=(()=>{
     dolls8:[1983,793],dolls9:[1983,793],dolls10:[1983,793],salon4:[1536,1024],salon5:[1536,1024],
     weekroom:[1536,1024],weekdream:[1536,1024],
     dolls11:[1983,793],dolls12:[1983,793],dolls13:[1983,793],salon6:[1536,1024],salon7:[1536,1024],
-    seasonfirst:[1536,1024],seasonlast:[1536,1024],
+    seasonfirst:[1536,1024],seasonlast:[1536,1024],yearbook:[1254,1254],
     patisserie:[1536,1024],hobbies:[1536,1024],storybook:[1536,1024],
     extras:[1254,1254],furniture:[1536,1024],treasures:[1254,1254],salon:[1536,1024],
     lounge:[1536,1024],studio:[1536,1024],trophy:[1254,1254]};
@@ -39,6 +40,7 @@ const Art=(()=>{
   const widths={swan:498,rainbow:500,moonbunny:492,aurora:486,melon:498,roseball:521,spacesuit:467,
     hina:516,hydrangea:494,tanabata:500,hibiscus:476,harvest:492,santa:489};
   Game.outfits.forEach((id,i)=>{
+    if(id==='bloomgown')return set('yearbook',id,0,1,760,1248);
     const sheet=i<4?'dolls':'dolls'+(Math.floor(i/4)+1);
     const x=(columns[sheet]||[24,520,1004,1492])[i%4];
     set(sheet,id,x,4,widths[id]||484,788);
@@ -47,7 +49,7 @@ const Art=(()=>{
   const necks=[257,247,252,251,257,247,251,251,257,247,252,253,255,254,266,273,
     254,248,249,269,252,249,247,253,258,232,242,239,
     252,250,251,268,252,253,251,251,248,250,255,260,
-    262,263,256,259,256,254,249,246,250,240,248,249];
+    262,263,256,259,256,254,249,246,250,240,248,249,242];
   set('dolls','bob',104,16,305,213);
   // 顔の絵の切り出し範囲と、あごの下の合わせ位置（元画像の座標）。
   const heads={
@@ -99,6 +101,9 @@ const Art=(()=>{
     [27,500,451,505],[529,493,455,498],[1049,470,455,549]
   ];
   Monthly.categories.furniture.forEach((id,i)=>set(i<6?'seasonfirst':'seasonlast',id,...monthlyFurniture[i]));
+  heads.garlandbraid=[720,10,458,394,1014,354];
+  set('yearbook','garlandbraid',...heads.garlandbraid.slice(0,4));
+  set('yearbook','seasonclock',809,405,365,811);
   const furnishingFrames=[
     [56,20,404,463],[524,90,488,345],[1091,10,365,468],
     [11,537,496,470],[524,505,486,499],[1047,511,481,502],
@@ -141,6 +146,7 @@ const Art=(()=>{
     // 同じシートで上下の髪の先が近い部分を、表示枠から外す。
     if(id==='aqua')extra+=';clip-path:polygon(0 0,100% 0,100% 100%,68% 100%,63% 95%,0 95%)';
     if(id==='indigo')extra+=';clip-path:polygon(0 0,69% 0,74% 6%,100% 6%,100% 100%,0 100%)';
+    if(id==='bloomgown'&&cls!=='outfit-layer')extra+=';clip-path:polygon(0 0,90% 0,90% 34%,100% 34%,100% 100%,0 100%)';
     if(hem[id]&&cls!=='outfit-layer')extra+=`;clip-path:polygon(0 0,100% 0,${hem[id]})`;
     return `<span aria-hidden="true" class="sprite ${cls} sheet-${sheet}" style="--ratio:${w/h};aspect-ratio:${w}/${h};background-image:var(--${sheet});background-size:${100*W/w}% ${100*H/h}%;background-position:${100*x/(W-w)}% ${100*y/(H-h)}%;${extra}"></span>`
   }
@@ -163,8 +169,11 @@ const Art=(()=>{
       const u=i===0?0:i===contour.length-1?484:neck+offset;
       return `${u/484*100}% ${v/788*100}%`;
     }).join(',');
-    const face=`left:${(neck-(cx-x)*scale)/484*100}%;top:${(212-(cy-y)*scale)/788*100}%;width:${w*scale/484*100}%`;
-    return sprite(dress,'outfit-layer',`clip-path:polygon(${edge},${hem[dress]||'100% 100%,0 100%'})`)+sprite(cut,'face-layer',face);
+    // 年間セットは１枚の正方形シート。右上の髪を除き、短いえり元にあごを合わせる。
+    const annual=dress==='bloomgown',chin=annual?193:212;
+    const outline=annual?'0 29%,24% 29%,39% 27%,47% 25.6%,47% 23%,53% 23%,53% 25.6%,63% 27%,79% 29%,90% 29%,90% 34%,100% 34%':edge;
+    const face=`left:${(neck-(cx-x)*scale)/484*100}%;top:${(chin-(cy-y)*scale)/788*100}%;width:${w*scale/484*100}%`;
+    return sprite(dress,'outfit-layer',`clip-path:polygon(${outline},${hem[dress]||'100% 100%,0 100%'})`)+sprite(cut,'face-layer',face);
   }
   function doll(room){
     const cut=room.hairstyle||'bob',dressed=cut==='bob'?sprite(room.dress):layered(room.dress,cut);
