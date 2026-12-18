@@ -1,9 +1,6 @@
 const test=require('node:test');
 const a=require('node:assert/strict');
-const fs=require('node:fs');
-const path=require('node:path');
-const load=name=>fs.readFileSync(path.join(__dirname,'../src',name+'.js'),'utf8');
-const {G,C}=new Function(load('questions')+load('game')+';return {G:Game,C:Curriculum}')();
+const {G,C}=require('../scripts/load.cjs');
 const {stories,topics}=C;
 const today='2026-12-18', tomorrow='2026-12-19';
 const backup=s=>G.restore(JSON.stringify(s));

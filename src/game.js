@@ -32,7 +32,7 @@ const Game = (() => {
   const startRoom=()=>({dress:'violet',hair:'pink',mat:'lilac',theme:'room',decoration:false,
     furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
   function initial(){
-    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[]};
+    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
   }
   function rowsAllowed(s,story,sub){
     const gr=s.tracks[sub]||story.grade;
@@ -64,7 +64,7 @@ const Game = (() => {
     }
     return s.runs[id];
   }
-  const question=task=>topics[task.id][task.review?'review':'base'];
+  const question=task=>task.qid?Lessons.bank[task.qid]:topics[task.id][task.review?'review':'base'];
   const validInput=(task,value=task.value)=>{
     const item=question(task);
     return item.choices?item.choices.includes(value):/^\d{1,5}(?:\.\d{1,3})?$/.test(value);
@@ -82,6 +82,7 @@ const Game = (() => {
     }
     task.status=action==='skip'?'skip':action==='explain'?'explain':task.hint||task.tries?'help':'solo';
     delete task.miss;
+    if(task.qid){Study.record(s.study,task,today);return task.status}
     const id=task.id;
     const old=s.stats[id]||{count:0,solo:0,due:''};
     if(task.status==='skip'){
@@ -139,6 +140,7 @@ const Game = (() => {
     const status=v=>['solo','help','explain','skip'].includes(v);
     ensure(d?.version===1&&has(byId,d.selected)&&Array.isArray(d.gifts)&&Array.isArray(d.later));
     s.selected=d.selected;s.sound=!!d.sound;s.reading=d.reading!==false;
+    s.study=Study.restore(d.study,validInput);
     s.gifts=[...new Set(d.gifts.filter(x=>has(rewards,x)))];
     s.later=[...new Set(d.later.filter(x=>has(topics,x)))];
     for(const k of subjectNames)if([3,4].includes(d.tracks?.[k]))s.tracks[k]=d.tracks[k];
