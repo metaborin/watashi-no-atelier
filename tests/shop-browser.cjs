@@ -16,6 +16,7 @@ function seed(n,complete=false){
     t.value=G.question(t).answer;G.respond(s,t);S.advance(s.study);
   }
   s.study.subject='算数';
+  delete s.daily; // 旧版の記録と同じく、指定した正解数がちょうど初期残高になるようにする。
   if(complete){
     for(const k of G.prizes)a.ok(G.claimStudy(s,k));
     s.room=G.startRoom();s.room.dress='overalls';s.room.hairstyle='pony';s.room.hair='daisy';
@@ -46,11 +47,12 @@ async function setup(browser,width,height,context=null){
 }
 async function learning(browser){
   const {p,click,target,state,correct,shot}=await setup(browser,390,844);
-  await p.goto(url+'#shop');await click('shopTab','hairstyle');await click('tryProduct','ink');
+  await p.clock.setFixedTime(new Date(2026,11,18,12)); // この日の日替わりは算数
+  await p.goto(url+'#shop');await click('shopTab','hairstyle');await click('tryProduct','topknot');
   a.equal(await target('checkout').count(),0);
-  a.ok((await p.locator('.product-name small').innerText()).includes('5もん'));
-  await click('wish');a.equal((await state()).shop.goal,'ink');
-  await p.reload();a.equal(await target('tryProduct','ink').getAttribute('aria-pressed'),'true');
+  a.ok((await p.locator('.product-name small').innerText()).includes('10こ'));
+  await click('wish');a.equal((await state()).shop.goal,'topknot');
+  await p.reload();a.equal(await target('tryProduct','topknot').getAttribute('aria-pressed'),'true');
   await click('earnStars');await p.locator('.with-goal').waitFor();
   await shot('goal-start',false);
   await click('unit','3-m-times');await click('studyBegin','next-5');
@@ -58,22 +60,22 @@ async function learning(browser){
     if(!i)await click('hint');await correct();
     if(i<4)await click('next');
   }
-  a.equal(Shop.wallet(await state()).balance,5);
+  a.equal(Shop.wallet(await state()).balance,10);
   await p.locator('.ready-goal').tap();a.ok(await target('checkout').count());
-  await click('affordable');a.equal(await p.locator('.goods').count(),1);
+  await click('affordable');a.equal(await p.locator('.goods').count(),2);
   await click('checkout');await shot('check-5',false);await p.locator('dialog[open] .confirm [data-do=close]').tap();
-  a.equal(Shop.wallet(await state()).balance,5);a.equal((await state()).room.hairstyle,'bob');
-  await click('checkout');await click('buy','ink');
+  a.equal(Shop.wallet(await state()).balance,10);a.equal((await state()).room.hairstyle,'bob');
+  await click('checkout');await click('buy','topknot');
   await p.locator('.market-done').waitFor();
   const s=await state();
-  a.equal(s.room.hairstyle,'ink');a.equal(s.shop.goal,'');
+  a.equal(s.room.hairstyle,'topknot');a.equal(s.shop.goal,'');
   a.equal(Shop.wallet(s).balance,0);a.equal(G.giftInfo(s).available,1);
   await click('shopBack');await click('next');await p.locator('.study-done').waitFor();
   await click('gifts');await click('tryGift','baker');await click('claimStudy');await click('giftBack');
   await click('home');await p.reload();await click('shopBack');
-  a.deepEqual((await state()).shop.bought,['ink']);a.deepEqual((await state()).studyGifts,['baker']);
+  a.deepEqual((await state()).shop.bought,['topknot']);a.deepEqual((await state()).studyGifts,['baker']);
   await click('dress');await click('section','hairstyle');
-  await click('equip','bob');await click('equip','ink');
+  await click('equip','bob');await click('equip','topknot');
   a.equal(Shop.wallet(await state()).balance,0);
   console.log('Goal, 5 correct answers, hint, exact balance, cancel, return to same answer, gift and reload OK');
   await p.close();

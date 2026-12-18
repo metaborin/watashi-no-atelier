@@ -119,7 +119,7 @@ test('旧記録の正解とクリアからも受け取れる。持ち物・並�
   const s=G.initial();finish(s,start(s,'3-j-word','all'));
   const r=start(s,'3-m-clock');answer(s,r.tasks[0]);
   s.gifts=['star'];s.room.hair='star';s.room.furniture.cat=[32,97];
-  delete s.studyGifts;delete s.room.hairstyle;
+  delete s.studyGifts;delete s.room.hairstyle;delete s.daily;
   const old=reload(s);
   a.equal(old.room.hairstyle,'bob');a.equal(old.room.hair,'star');
   a.equal(info(old).available,2);

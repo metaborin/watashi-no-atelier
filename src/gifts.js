@@ -15,7 +15,7 @@ function GiftView({btn,icon,room,tile}){
     const plus=run?.tasks.filter(t=>['solo','help'].includes(t.status)).length;
     const bonus=run?.tasks.filter(t=>t.firstClear).length;
     const extra=g.earned<=g.total?` ごほうび ＋${bonus}こ`:'';
-    const news=run?`<p class="gift-news">${plus?'こんかいの 星　＋'+plus+'こ':'つぎは 星を あつめよう'}${bonus?`<span>はじめてクリア！${extra}</span>`:''}</p>`:'';
+    const news=run?`<p class="gift-news">${plus?'こんかいの 正解で 星 ＋'+plus+'こ':'つぎは 星を あつめよう'}${bonus?`<span>はじめてクリア！${extra}</span>`:''}</p>`:'';
     const lead=g.complete?'ぜんぶ あつめたよ！':reached?'ぜんぶ えらべるよ！':
       g.available&&!g.progress?'星が たまったよ！':`あと ${per-g.progress}もん 正解で １つ`;
     const action=g.available?`ごほうび ${g.available}こ`:'ごほうびを見る';
@@ -27,11 +27,15 @@ function GiftView({btn,icon,room,tile}){
     if(!['solo','help'].includes(t.status))return '';
     const g=G.giftInfo(s),ready=(t.milestone||t.firstClear)&&g.available;
     const target=StarShop.items[s.shop.goal];
-    const reached=target&&StarShop.wallet(s).balance===target.price;
+    const extra=Daily.notice(t)?.stars||0;
+    const balance=target&&StarShop.wallet(s).balance;
+    const reached=target&&balance>=target.price&&balance-extra-Number(!!t.qid)<target.price;
+    const link=reached?btn('shop',icon('heart',17)+target.name+'が 買えるよ！','plain tiny ready-goal'):'';
+    if(!t.qid)return link?`<div class="star-gain">${link}</div>`:'';
     return `<div class="star-gain">${icon('star',22)} 星 ＋１こ
       ${t.firstClear?'<span>はじめての 単元クリア！</span>':''}
       ${ready?btn('gifts',icon('gift',18)+'ごほうびをえらぶ','plain tiny'):g.complete?total(g):''}
-      ${reached?btn('shop',icon('heart',17)+target.name+'が 買えるよ！','plain tiny ready-goal'):''}</div>`;
+      ${link}</div>`;
   }
   const caption=hidden=>hidden.length?`<p class="away-note">${hidden.map(name).join('、')}は しまうよ。「もようがえ」で また 出せるよ。</p>`:'';
   function picker(s,id){

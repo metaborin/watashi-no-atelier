@@ -1,0 +1,265 @@
+/* 今日のミッション。学習画面では横長の進み具合、ホームではお部屋の上に表示。 */
+.daily-entry,.daily-progress,.day-title,.day-title h1,.day-summary strong,.run-tag,.day-dots,.day-dots i,
+.mission-score,.mission-score>div,.mission-score>span,.task-order,.day-meter,.month-top,.run-title,.run-title h2,
+.streak-board p,.calendar-detail,.calendar-detail>span,.day-award,.day-award>span,.star-sources{display:flex;align-items:center;gap:8px}
+.daily-icon,.bloom,.stamp-sun{display:block;flex:none;width:36px;height:36px}
+.bloom.shade-2{--petals:#ffbc7d;--outline:#c5723f}
+.bloom.shade-3{--petals:#ffe984;--outline:#ba8b36}
+.bloom.shade-4{--petals:#b4e794;--outline:#57935c}
+.bloom.shade-5{--petals:#89d9ea;--outline:#3786a7}
+.bloom.shade-6{--petals:#b1aff7;--outline:#645aa9}
+.bloom.shade-7{--petals:#f5a0de;--outline:#b45599}
+.daily-entry,.daily-progress{width:100%;color:#5e426c;border:1.6px solid #ebba9d;background:linear-gradient(115deg,#fff2d2,#fffdf5 48%,#fff2ec);box-shadow:0 3px #e5b59465;border-radius:20px}
+.daily-entry{margin:0 0 15px;padding:7px 18px;gap:12px;justify-content:flex-start}
+.daily-entry.complete{border-color:#97cebd;background:linear-gradient(105deg,#dcf6eb,#fffcee 55%,#f5fae9);box-shadow:0 3px #a6cdb670}
+.daily-entry .daily-icon{width:43px;height:43px;filter:drop-shadow(1px 2px #d7a57542)}
+.day-summary{display:flex;align-items:center;gap:16px;flex:1;text-align:left}
+.day-summary strong{font-size:21px;white-space:nowrap}
+.day-summary em{font-size:16px;letter-spacing:.05em;color:white;background:#ae5268;border-radius:30px;font-style:normal;padding:2px 12px}
+.complete .day-summary em{background:#247859}
+.day-summary small{font-size:15px;color:#855532;text-wrap:pretty}
+.run-tag{font-size:15px;color:#7e4458;border-radius:30px;background:#ffebe8;padding:5px 13px;gap:4px;line-height:1.35}
+.run-tag .bloom{width:27px;height:27px}
+.day-dots{gap:5px}
+.day-dots i{width:32px;height:32px;justify-content:center;background:#fffefa;border-radius:50%;border:1.5px dashed #d39b40}
+.day-dots .icon{color:#d7ab6e;fill:#fff6e3;stroke-width:1.6}
+.day-dots .lit{background:#fff4b8;border-color:#edb345;border-style:solid}
+.daily-progress{justify-content:flex-start;font-size:16px;min-height:44px;padding:4px 13px;gap:8px;border-radius:15px}
+.daily-progress .daily-icon{width:30px;height:30px}
+.daily-progress small{font-size:14px;color:#874e36;margin-left:auto}
+.study-page>.daily-progress{margin:15px 0 0}
+.study-done>.daily-progress{margin-top:12px}
+.day-award{flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-top:10px}
+.day-award>span{font-size:15px;color:#713c50;gap:4px;background:#fff9ed;padding:4px 10px;border-radius:15px;box-shadow:0 2px #7145201c}
+.day-award :is(.stamp-sun,.bloom){width:27px;height:27px}
+.day-award .icon{margin-right:0}
+.day-award .coin{gap:1px}
+.day-award.all-clear>span{background:#fff3b6;color:#83421f;flex-wrap:wrap;justify-content:center}
+@media(prefers-reduced-motion:no-preference){
+ .day-award.all-clear .stamp-sun{animation:mission-star .55s ease-out}
+ @keyframes mission-star{0%{transform:scale(.5) rotate(-22deg)}55%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1)}}
+}
+.star-sources{font-size:14px;gap:5px;justify-content:space-around;margin-bottom:16px}
+.star-sources div{flex:1;text-align:center;border:1.5px solid #eddbd3;border-radius:14px;background:white;padding:8px 3px}
+.star-sources b{display:block;font-size:17px;margin-top:3px}
+body[data-view="daily"] .shell{width:min(1050px,94vw)}
+.day-title{justify-content:space-between;margin:0 4px 16px}
+.day-title .daily-icon{width:51px;height:51px}
+.day-title h1{font-size:clamp(24px,3vw,32px);color:#68457d}
+.day-title time{border-radius:20px;background:#fff0de;color:#864e36;padding:7px 9px 7px 16px;white-space:nowrap}
+.daily-columns{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;align-items:start}
+.day-card{border:2px solid #f2d8cb;border-radius:26px;background:#fffefa;box-shadow:0 5px #ead4c771,0 9px 22px #9550730d;padding:19px 21px;min-width:0}
+.mission-book{position:relative;overflow:hidden}
+.mission-book:before{content:'';position:absolute;left:0;top:0;right:0;height:8px;background:repeating-linear-gradient(-45deg,#ffb3aa 0 14px,#fff2db 14px 28px,#94daca 28px 42px,#fff2db 42px 56px)}
+.mission-score{justify-content:space-between;margin:3px 0 13px}
+.mission-score>div{gap:4px}
+.mission-score h2{font-size:22px;color:#784268}
+.mission-score>span{font-size:14px;color:#85491a;background:#fff1bb;border-radius:25px;gap:5px;padding:7px 11px}
+.mission-score .coin{font-size:17px;gap:1px}
+.mission-list,.stamp-row{padding:0;list-style:none;margin:0}
+.mission-list{display:grid;gap:10px}
+.mission{--tone:#a64469;--pale:#fff0f4;--edge:#efb4ca;display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:13px;padding:11px 13px;border-radius:19px;background:var(--pale);border:1.6px solid var(--edge)}
+.mission:nth-child(2){--tone:#704a9e;--pale:#f5efff;--edge:#cfb9ec}
+.mission:nth-child(3){--tone:#28649b;--pale:#eaf5ff;--edge:#adcff1}
+.mission.complete{--tone:#25715c;--pale:#e7f8ef;--edge:#9ed4bd}
+.mission h3{font-size:18px;margin:1px 0 8px;line-height:1.4;overflow-wrap:anywhere}
+.mission small{font-size:13px;display:block;color:var(--tone)}
+.task-order{width:33px;height:33px;background:#fff;border-radius:50%;color:var(--tone);justify-content:center;font-size:18px;border:1.5px solid var(--edge)}
+.complete .task-order{background:var(--tone);color:white;border-color:transparent}
+.task-star{text-align:center;min-width:69px}
+.task-star .coin{background:#fff7da;border:1px solid #edc780;border-radius:23px;font-size:17px;padding:4px 9px;gap:2px}
+.task-star small{font-size:12px;margin:4px 0 0}
+.day-meter{font-size:12px;line-height:1.4;color:var(--tone)}
+.day-meter>span{background:#fff;display:block;border-radius:10px;height:9px;flex:1;overflow:hidden}
+.day-meter i{display:block;border-radius:10px;height:100%;background:var(--tone)}
+.mission-explain,.day-rules{text-align:center;color:#735973;font-size:14px;line-height:1.65;margin:14px 0 0;text-wrap:pretty}
+.day-start{display:flex;align-items:stretch;justify-content:center;gap:10px;margin:14px 0}
+.day-start button{padding:10px 13px;font-size:15px;border-radius:16px;gap:6px;white-space:nowrap}
+.day-start .primary{flex:1;font-size:16px;min-height:50px}
+.day-start .primary span{font-size:13px;color:#fffada}
+.mission-book .shop-link{width:100%;min-height:47px}
+.day-history{display:grid;gap:16px;min-width:0}
+.streak-board{border-color:#ead0a2;background:linear-gradient(145deg,#fff9de,#fffdf6 75%);padding:13px 17px 11px}
+.run-title,.month-top,.calendar-detail{justify-content:space-between}
+.run-title h2{color:#824d2b;font-size:20px;gap:5px}
+.run-title h2 .bloom{width:32px;height:32px}
+.run-title>span{font-size:13px;color:#844f26;padding:4px 9px;border-radius:15px;background:#ffedba}
+.stamp-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:11px auto;max-width:460px}
+.stamp-row li{text-align:center;display:grid;justify-items:center;align-content:center;gap:5px;padding:7px 0 6px;border-radius:15px;color:#75574c;background:#fffefa;border:1.5px solid #f1debd}
+.stamp-row li.stamped{background:#ffedf1;border-color:#e9b5c1}
+.stamp-row li.mark-now{border-color:#dd9236;box-shadow:inset 0 0 0 1.5px #f7be61;background:#fff1bd}
+.stamp-row i{width:34px;max-width:98%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1.5px dashed #e2bb8e;color:#ddb279}
+.stamp-row .bloom{width:100%;height:auto}
+.stamp-row .stamped i{border:0}
+.stamp-row small{font-size:13px}
+.stamp-row .coin,.start-stamp{font-size:12px;gap:0;line-height:16px}
+.stamp-row .icon{max-width:90%}
+.streak-board p{justify-content:center;gap:4px;font-size:14px;color:#844025}
+.month{padding:12px 20px 13px;border-color:#d6c2e5}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:2px 4px;text-align:center}
+.month-top{margin:0 0 4px}
+.month-top h2{font-size:20px;color:#67467e}
+.month-arrow{width:38px;height:38px;border:1.5px solid #e5d5e6;color:#6f4785;background:#fdf4fe;border-radius:50%}
+.month-arrow:disabled{opacity:.45}
+.month-grid small{font-size:13px;color:#79667f;padding-bottom:3px}
+.month-grid small:first-child{color:#ab4056}
+.month-grid small:nth-child(7){color:#316ba1}
+.calendar-day{display:flex;justify-content:center;align-items:center;gap:1px;min-height:34px;border-radius:11px;font-size:14px;line-height:1.25;border:1.5px solid transparent;color:#675566}
+button.calendar-day{background:#fceef2;color:#894257}
+.calendar-day .stamp-sun,.calendar-day .bloom,.calendar-detail .stamp-sun,.calendar-detail .bloom{width:24px;height:24px}
+.calendar-day.is-today{background:#f2e7ff;color:#64378d;border-color:#c7aadf}
+.calendar-day.is-picked{box-shadow:inset 0 0 0 1px #ab70c8;border-color:#ab70c8}
+.calendar-detail{flex-wrap:wrap;gap:5px 9px;padding-top:8px;margin-top:6px;border-top:1.5px dashed #dfcce8}
+.calendar-detail p{width:100%;font-size:14px;line-height:1.5;text-align:center}
+.calendar-detail>span{font-size:12px;gap:3px}
+.calendar-detail>b{font-size:13px;color:#694092}
+.day-rules{margin:17px auto 0}
+@media(min-width:821px) and (max-width:1000px){
+ .day-card{padding-inline:13px}
+ .daily-columns{gap:12px;grid-template-columns:1.12fr 1fr}
+ .day-start{flex-direction:column;gap:12px}
+ .day-start button{padding:9px;font-size:14px;gap:3px}
+ .day-start .primary{font-size:14px}
+ .mission{gap:9px;padding-inline:10px}
+ .mission h3{font-size:16px}
+ .mission-score h2{font-size:19px}
+ .stamp-row{gap:2px}
+ .calendar-day .stamp-sun,.calendar-day .bloom{width:19px;height:19px}
+}
+@media(max-width:920px){
+ .day-dots{display:none}
+ .day-summary{gap:9px}
+ .day-summary strong{font-size:18px}
+ .day-summary small{font-size:13px}
+ .run-tag{font-size:14px}
+}
+@media(max-width:820px){
+ .daily-page{max-width:590px;margin:0 auto}
+ .daily-columns{display:flex;flex-direction:column;gap:15px}
+ .mission-book,.day-history{width:100%}
+ .streak-board{order:-1}
+ .day-title h1{font-size:24px;gap:6px}
+ .daily-entry{gap:7px;padding:6px 12px}
+ .day-summary{display:block}
+ .day-summary small{display:block;line-height:1.5}
+ .day-summary em{font-size:13px;padding:1px 9px}
+}
+@media(max-width:680px){
+ .daily-entry{margin-bottom:12px;padding:6px 9px;border-radius:17px;gap:6px}
+ .daily-entry .daily-icon{width:35px;height:35px}
+ .day-summary strong{font-size:16px;gap:6px}
+ .day-summary small,.run-tag{font-size:12px}
+ .run-tag{padding:5px 7px;gap:0;flex-direction:column;white-space:nowrap}
+ .run-tag .bloom{display:none}
+ .day-summary em{padding:1px 7px}
+ .daily-entry>.icon{width:15px}
+ .daily-progress{font-size:14px;padding:5px 9px;gap:5px;border-radius:15px}
+ .daily-progress .daily-icon{width:25px;height:25px}
+ .daily-progress small{font-size:12px}
+ .daily-progress .coin{gap:0}
+ .daily-progress>.icon{width:14px}
+ .day-card{padding:14px 13px;border-radius:22px}
+ .day-title{margin:0 0 12px;gap:4px}
+ .day-title h1{font-size:20px}
+ .day-title .daily-icon{width:35px;height:35px}
+ .day-title time{font-size:13px;padding:5px 3px 5px 9px}
+ .mission-score{margin-bottom:11px;gap:2px}
+ .mission-score h2{font-size:17px}
+ .mission-score .stamp-sun{width:30px;height:30px}
+ .mission-score>span{font-size:12px;padding:5px 7px;gap:2px}
+ .mission-score .coin,.task-star .coin{font-size:15px}
+ .mission-list{gap:8px}
+ .mission{gap:8px;padding:9px 10px;border-radius:17px}
+ .mission h3{font-size:16px;line-height:1.4;margin-bottom:4px}
+ .mission small{font-size:12px}
+ .task-order{width:28px;height:28px;font-size:16px}
+ .task-star{min-width:57px}
+ .task-star .coin{font-size:14px;padding:4px 6px;gap:0}
+ .task-star .icon{width:17px;height:17px}
+ .task-star small{font-size:11px}
+ .day-start{flex-direction:column;gap:12px}
+ .day-start .primary{font-size:18px}
+ .day-start .plain{font-size:15px}
+ .mission-explain,.day-rules{font-size:13px;line-height:1.6}
+ .day-history{gap:14px}
+ .streak-board,.month{padding:10px 11px}
+ .run-title h2,.month-top h2{font-size:17px}
+ .run-title h2{word-break:keep-all}
+ .run-title>span{font-size:12px;white-space:nowrap}
+ .stamp-row{gap:3px}
+ .stamp-row li{padding-block:6px}
+ .stamp-row small{font-size:12px}
+ .stamp-row .coin,.start-stamp{font-size:11px}
+ .streak-board p{font-size:13px}
+ .month-grid{gap:3px}
+ .calendar-day{font-size:13px;min-height:40px}
+ .calendar-day .stamp-sun,.calendar-day .bloom{width:20px;height:20px}
+ .calendar-detail p{font-size:13px}
+ .calendar-detail>span{font-size:11px}
+ .day-award>span{font-size:14px}
+ .star-sources{font-size:12px}
+}
+@media(max-width:390px){
+ .daily-entry{padding-inline:7px;gap:4px}
+ .daily-entry .daily-icon{width:29px;height:29px}
+ .day-summary strong{font-size:14px;gap:4px}
+ .day-summary em{font-size:12px;padding-inline:6px}
+ .day-summary small{font-size:11px}
+ .daily-progress{font-size:13px;gap:4px;padding-inline:6px}
+ .daily-progress small{font-size:11px}
+ .daily-progress .daily-icon{width:23px;height:23px}
+ .daily-progress>.icon{display:none}
+ .day-title h1{font-size:18px;gap:4px}
+ .day-title time{font-size:12px}
+ .day-title .daily-icon{width:30px;height:30px}
+ .mission-score>span{font-size:11px;padding-inline:6px}
+ .mission-score .coin{font-size:13px}
+ .mission-score .coin .icon{width:16px}
+ .mission h3{font-size:14px}
+ .day-card{padding-inline:9px}
+ .mission-book .shop-link:not(.with-goal){font-size:15px;gap:5px;padding-inline:6px;white-space:nowrap}
+ .mission-book .shop-link .coin{gap:2px}
+ .stamp-row .coin .icon{width:12px}
+ .stamp-row i{width:29px}
+ .stamp-row li{border-radius:12px}
+ .calendar-day{gap:0;font-size:12px}
+ .calendar-day .stamp-sun,.calendar-day .bloom{width:15px;height:15px}
+ .calendar-detail .stamp-sun,.calendar-detail .bloom{width:17px;height:17px}
+ .day-award>span{font-size:13px}
+}
+@media(max-width:359px){
+ .day-title .daily-icon{display:none}
+ .run-title h2{font-size:15px}
+ .run-title h2 .bloom,.mission-book .shop-link .usable{display:none}
+ .run-tag{font-size:11px;padding:4px 5px}
+ .day-summary small{font-size:10px}
+ .daily-entry .daily-icon{width:25px;height:25px}
+ .daily-progress .daily-icon{display:none}
+ .mission-score .stamp-sun{width:21px;height:22px}
+ .mission{gap:6px;padding-inline:7px}
+ .task-order{width:25px;height:25px}
+ .day-meter{font-size:11px}
+ .star-sources{font-size:11px}
+}
+@media(min-width:1001px) and (max-width:1079px){
+ .day-start button{padding-inline:10px;gap:4px;font-size:14px}
+ .day-start .primary{font-size:15px}
+}
+@media(min-width:681px) and (min-aspect-ratio:1/1){
+ body[data-view="home"] .shell{width:min(1120px,94vw,max(785px,calc(200svh - 665px)))}
+ body[data-view="home"] .header{margin-bottom:11px}
+}
+@media(max-width:680px) and (max-height:760px){
+ body[data-view="home"] .header{margin-bottom:8px}
+ .daily-entry{margin-bottom:9px}
+ .actions>button,.actions .adventure,.actions .study-link{min-height:65px;padding-block:5px}
+ .actions>button .sprite,.actions .adventure>.sprite,.actions .course-book{height:42px}
+ .actions{gap:11px 10px;margin-top:12px}
+}
+@media(max-width:370px) and (max-height:630px){
+ .daily-entry{min-height:41px;padding-block:3px}
+ .day-summary small{display:none}
+ body[data-view="home"] .scene{aspect-ratio:1.65}
+ body[data-view="home"] #app{padding-bottom:12px}
+ .actions>button,.actions .adventure,.actions .study-link{min-height:60px}
+}

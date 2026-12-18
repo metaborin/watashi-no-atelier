@@ -1,5 +1,5 @@
 // 単元の選択画面と結果。問題の正誤・順序は Study と Game に集約。
-function StudyView({btn,icon,sub,readText,giftBar}){
+function StudyView({btn,icon,sub,readText,giftBar,dailyProgress}){
   const {units,byId,bank}=Lessons;
   const {list,counts,key,needs}=Study;
   const withIcon=(paths,cls='')=>`<svg aria-hidden="true" viewBox="0 0 64 64" class="course-icon ${cls}" stroke="#604d65" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -41,6 +41,7 @@ function StudyView({btn,icon,sub,readText,giftBar}){
         <div class="tabs grade-select" role="group" aria-label="学年">${[3,4].map(g=>btn('studyGrade',g+'年生',s.grade===g?'on':'',g,`aria-pressed="${s.grade===g}"`)).join('')}</div>
       </div>
       ${subjectsBar(s)}
+      ${dailyProgress()}
       ${giftBar()}
       <div class="course-summary">
         <div><b>${s.grade}年生の${s.subject}</b>${course.length?`<span>${flower(22)} ${countFlowers(s,course)} / ${course.length} 単元クリア</span>`:''}</div>
@@ -131,6 +132,7 @@ function StudyView({btn,icon,sub,readText,giftBar}){
       <div class="scoreboard"><div><b>${solo}</b>ひとりで 正解</div><div><b>${help}</b>ヒント・とき直し</div><div><b>${kinds.length-solo-help}</b>答えを 見た</div></div>
       <div class="progress-label">${u?'この単元':'この教科'}で ${c.done} / ${c.total} もんに 取り組んだよ</div>${progress(c)}
       ${giftBar(r)}
+      ${dailyProgress()}
       ${activity(u||lastUnit)}
       <div class="more-actions">${again?btn('endReview',icon('undo',18)+'今の ふくしゅう '+again+'もん','primary'):''}
       ${btn('morePractice',u&&c.done===c.total?'もう一度 れんしゅう':'つづけて れんしゅう',again?'plain':'primary')}
@@ -146,10 +148,10 @@ function StudyView({btn,icon,sub,readText,giftBar}){
       <p class="fine">${total.total}問中 ${total.done}問に取り組み、${total.correct}問で正解しました。ヒントや解説を見た問題は、ひとりで解けるまで復習候補に残ります。</p>
       <h3>単元のごほうび</h3>
       <p>星 ${gifts.correct.toLocaleString('ja-JP')}個　受け取り済み ${gifts.used} / ${gifts.total}個　受け取れる数 ${gifts.available}個</p>
-      <p class="fine">復習やヒントを使った正解を含め、１問正解で星１個です。答えを見ただけでは増えません。星${Study.perGift}個ごとに１つ、各単元の全問に初めて正解したときにもう１つ選べます。全${gifts.total}個を集めると、星の累計がわかるトロフィーを飾れます。</p>
+      <p class="fine">復習やヒントを使った正解を含め、１問正解で星１個です。答えを見ただけでは増えません。星${Study.perGift}個ごとに１つ、各単元の全問に初めて正解したときにもう１つ選べます。全${gifts.total}個を集めると、単元の累計正解数がわかるトロフィーを飾れます。</p>
       <h3>星のお店</h3>
       <p>使える星 ${gifts.wallet.balance.toLocaleString('ja-JP')}個　使った星 ${gifts.wallet.spent.toLocaleString('ja-JP')}個　購入済み ${gifts.bought} / ${StarShop.ids.length}点</p>
-      <p class="fine">${gifts.goal?`今の目標は「${gifts.goal}」です。`:''}星は学習の正解数に応じてたまります。実際のお金はかかりません。買い物をしても、星の累計や単元のごほうびには影響しません。</p>
+      <p class="fine">${gifts.goal?`今の目標は「${gifts.goal}」です。`:''}単元の正解で集めた星と、ミッション・連続学習のボーナスで買い物できます。実際のお金はかかりません。買い物をしても、星の累計や単元のごほうびには影響しません。</p>
       ${[3,4].map(g=>`<details><summary>${g}年生の教科別の進み具合</summary>
         ${subjects.map(subj=>{
           const course=units.filter(u=>u.grade===g&&u.subject===subj);

@@ -11,9 +11,11 @@
   const story=()=>byId[state.selected];
   const gifts=GiftView({btn,icon,room,tile});
   const shop=ShopView({btn,icon,room,tile});
-  const school=StudyView({btn,icon,sub,readText,giftBar:r=>gifts.meter(state,r)+shop.link(state)});
+  const daily=DailyView({btn,icon,shopLink:shop.link});
+  const school=StudyView({btn,icon,sub,readText,giftBar:r=>gifts.meter(state,r)+shop.link(state),dailyProgress:()=>daily.progress(state)});
+  let dailyFrom='home',dailyY=0,month='',pickedDay='',localDay=G.day(),dayTimer;
   let product='',onlyAffordable=false,shopFrom={view:'home',y:0,shelf:0};
-  const shopBackText=()=>({study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',
+  const shopBackText=()=>({study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',daily:'ミッションへ',learn:'お話にもどる',
     edit:dressing()?'きせかえにもどる':'もようがえにもどる',giftPicker:'ごほうびへ',giftDone:'ごほうびへ',home:'へやにもどる'})[shopFrom.view]||'もどる';
   let giftChoice='',previousView='home',previousY=0,previousShelf=0;
   const backLabel=()=>({study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',
@@ -122,12 +124,13 @@
     const ready=home&&G.giftInfo(state).available;
     return `<header class="header">
       ${home?`<h1 class="brand">${Art.logo}わたしのアトリエ</h1>`:
+        screen==='daily'&&dailyFrom!=='home'?btn('dailyBack',icon('back',18)+(dailyFrom==='studyEnd'?'まとめにもどる':'単元にもどる'),'back plain'):
         shopping?btn('shopBack',icon('back',18)+shopBackText(),'back plain'):
         picking?btn('giftBack',icon('back',18)+backLabel(),'back plain'):btn('home',icon('home')+'へやにもどる','back plain')}
       <div class="header-right">
         ${['learn','study','studyEnd'].includes(screen)||screen==='practice'&&!G.question(task()).noRuby?btn('reading','ふりがな','plain reading','',`aria-pressed="${state.reading}"`):''}
         ${home?btn('album',icon('gift',23)+`<b>${state.gifts.length+state.studyGifts.length}</b><small> / ${Object.keys(G.rewards).length+G.prizes.length}</small>`,'plain count'+(ready?' has-gifts':''),'',`aria-label="プレゼントずかん${ready?'・ごほうび'+ready+'こ':''}"`):''}
-        ${(picking&&previousView!=='home')||(shopping&&shopFrom.view!=='home')?btn('home',icon('home',21),'plain round','','aria-label="へやにもどる"'):''}
+        ${(picking&&previousView!=='home')||(shopping&&shopFrom.view!=='home')||(screen==='daily'&&dailyFrom!=='home')?btn('home',icon('home',21),'plain round','','aria-label="へやにもどる"'):''}
         ${btn('audio',icon(state.sound?'sound':'mute',21),'round plain','',`aria-label="音を${state.sound?'消す':'出す'}" aria-pressed="${state.sound}"`)}
         ${home?btn('parent',icon('parent',21)+'<span>おうちの方</span>','plain adults','','aria-label="おうちの方"'):''}
       </div></header>`
@@ -135,7 +138,7 @@
   function homeView(){
     const entry=run(),s=story(), who=entry?entry.pos===4?'プレゼントを えらぶ':'つづきから':'お話を はじめる';
     const {available}=G.giftInfo(state);
-    return `<div class="frame home-scene">${room(state.room,false,'',true)}
+    return `${daily.entry(state)}<div class="frame home-scene">${room(state.room,false,'',true)}
         <div class="scene-menu">${btn('book',icon('book',20)+`<span><span class="grade-prefix">${s.grade}年生・</span>お話をえらぶ</span>`+icon('down',15),'story-switch plain')}
         ${shop.door(state)}</div>
       </div>
@@ -153,6 +156,7 @@
     const body={home:homeView,learn:quiz,reward:rewardView,edit:editView,done:finished,
       giftPicker:()=>gifts.picker(state,giftChoice),giftDone:()=>gifts.received(state,giftChoice,backLabel()),
       shop:()=>shop.catalog(state,product,onlyAffordable),shopDone:()=>shop.done(state,product,shopBackText()),
+      daily:()=>daily.page(state,month,pickedDay),
       study:()=>school.portal(state.study),practice:quiz,studyEnd:()=>school.end(state.study,outcome)}[view]();
     main.innerHTML=`<div class="shell">${top()}${body}</div>`;
     Pencil.attach(view==='practice'?task():null);
@@ -231,7 +235,7 @@
     const label=t.status==='skip'?'こんな 考え方だよ':t.status==='explain'?'答えを 見てみよう':t.status==='help'?'できたね！':'せいかい！';
     return `<section role="status" class="feedback ${['solo','help'].includes(t.status)?'yay':''}"><h3>${icon(t.status==='skip'||t.status==='explain'?'book':'star',27)}${label}</h3>
      <b>${display(q.answer)}${q.unit||''}</b><p>${display(q.why)}</p>
-     ${t.qid?gifts.earned(state,t):''}
+     ${gifts.earned(state,t)}${daily.notice(t)}
      ${t.status==='skip'?'<small>このもんだいは しばらく お休みにするね。</small>':''}
      </section>${btn('next',nextText+icon('arrow'),'primary next')}`;
   }
@@ -241,7 +245,11 @@
     const result=G.respond(state,t,action);
     if(result==='empty')return;
     if(result==='again')t.hintOpen=true,t.hint=true;
-    if(result==='solo'||result==='help')sound('correct');
+    if(result==='solo'||result==='help'){
+      const award=Daily.notice(t);
+      sound(award?.bonus||award?.complete?'prize':'correct');
+      if(award?.bonus===7)burst();
+    }
     save();show(screen,false);
     requestAnimationFrame(()=>{
       const focus=$('.next')||$('.again');
@@ -337,7 +345,8 @@
     activeProp='';undo=[];onlyAffordable=false;
     const atShop=screen==='shop'||screen==='shopDone';
     if(atShop)shopFrom={view:shopFrom.view==='study'?'study':'home',y:0,shelf:0};
-    show(atShop?'shop':['home','study','edit'].includes(screen)?screen:'home',false);
+    if(screen==='daily')dailyFrom='home';
+    show(atShop?'shop':['home','study','edit','daily'].includes(screen)?screen:'home',false);
     say('ほかの画面の 記録を よみこんだよ');
     return true;
   }
@@ -517,7 +526,7 @@
       const latest=state.log.find(x=>x.status!=='skip');
       const line=rec?`「${topics[rec.id].skill}」で、前は助けを借りた問題が、今度はひとりで解けました。`:latest?`最近取り組んだ単元は「${topics[latest.id].skill}」です。`:'最初のお話のあと、ここに記録が残ります。';
       const tip=latest?topics[latest.id][latest.review?'review':'base'].hint:'好きな服を選んで、どこがお気に入りか聞いてみてください。';
-      body=school.parent(state.study,statusLabels,info)+`<div class="stats">${sums.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div><p>${line}</p><div class="tip"><b>声かけのヒント</b><br>${tip}</div>
+      body=daily.parent(state)+school.parent(state.study,statusLabels,info)+`<div class="stats">${sums.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div><p>${line}</p><div class="tip"><b>声かけのヒント</b><br>${tip}</div>
         <h3>最近の記録</h3>${state.log.length?state.log.slice(0,20).map(x=>`<div class="history"><small>${x.day.slice(5).replace('-','/')}</small><b class="${sub[topics[x.id].subject]}">${topics[x.id].subject}</b><span>${topics[x.id].skill}${x.review?'（類題）':''}</span><small>${statusLabels[x.status]}</small></div>`).join(''):'<p>まだ記録がありません。</p>'}
         <p class="fine">解き直した問題やヒントを見た問題から、翌日以降の新しいお話に１問ずつ復習を入れます。「まだ習っていない」は正誤の記録から除きます。</p>`;
     }else if(tab==='settings'){
@@ -527,14 +536,14 @@
         ${[3,4].map(g=>`<details ${state.later.some(x=>topics[x].story.grade===g)?'open':''}><summary>${g}年生の単元</summary>${G.subjectNames.map(k=>`<p><b>${k}</b></p>${Object.values(topics).filter(t=>t.story.grade===g&&t.subject===k).map(t=>`<label class="topic"><input type="checkbox" data-topic="${t.id}" ${state.later.includes(t.id)?'':'checked'}>${t.skill}</label>`).join('')}`).join('')}</details>`).join('')}`;
     }else{
       body=`<h3>記録を持ち運ぶ</h3>
-       <p>服・髪型・家具・ごほうび・お店で買った品や星・お話や単元の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。手書きの線は保存しません。アプリから学習記録を送信することはありません。</p>
+       <p>服・髪型・家具・ごほうび・お店で買った品や星・毎日のミッションや連続学習・お話や単元の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。手書きの線は保存しません。アプリから学習記録を送信することはありません。</p>
        <p>公開ページとダウンロード版は別々に記録されます。別の端末へ移る前やブラウザのデータを消す前に、記録を書き出してください。</p>
        ${btn('export',icon('save')+'記録を書き出す','primary data-btn')}
        <h3>別の記録を使う</h3><p>書き出した JSON ファイルを選んでください。読み込む前に確認できます。</p>
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=4" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=5" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }
@@ -567,6 +576,48 @@
       e.target.value='';
     }
   });
+  function openDaily(){
+    dailyFrom=['study','studyEnd'].includes(screen)?screen:'home';
+    dailyY=window.scrollY;month=G.day().slice(0,7);pickedDay='';
+    show('daily');
+  }
+  function dailyBack(){
+    show(dailyFrom);
+    if(dailyFrom!=='home')window.scrollTo({top:dailyY,behavior:'instant'});
+  }
+  function dailyStart(day){
+    if(day!==G.day()){refreshDay();return}
+    const study=state.study,focus=Daily.status(state,day).focus;
+    if(!Study.list(study,study.grade,focus).length)return catalog(false);
+    study.subject=focus;
+    const key=Study.key(study,''),r=study.runs[key];
+    // 進行中のセットは消さない。あとから休止した単元があれば単元選択に戻す。
+    if(r&&r.tasks.some(t=>study.paused.includes(Lessons.bank[t.qid].unitId))){
+      save();catalog(false);say('つづきに お休み中の 単元が あるよ');return;
+    }
+    catalogY=0;searchTerm='';prepared='';mixMode='next';
+    if(r)Study.resume(study,key);
+    else{
+      const oldSize=study.size;
+      Study.begin(study,'','next',5);
+      study.size=oldSize;
+    }
+    save();show('practice');
+  }
+  function refreshDay(){
+    const now=new Date(),day=G.day(now);
+    if(day!==localDay){
+      localDay=day;month=day.slice(0,7);pickedDay='';
+      // 入力中の数字、手書きや確認画面はそのままに、日付がある部分だけを更新。
+      if(screen==='daily')show('daily',false);
+      if($('.daily-entry'))$('.daily-entry').outerHTML=daily.entry(state);
+      if($('.daily-progress'))$('.daily-progress').outerHTML=daily.progress(state);
+      if(modal.open&&modal.classList.contains('parents')&&parentTab==='record')parentPage('record');
+    }
+    clearTimeout(dayTimer);
+    const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    dayTimer=setTimeout(refreshDay,Math.max(50,midnight-now+25));
+  }
   function catalog(restore=true){
     if(!restore){searchTerm='';catalogY=0}
     show('study');
@@ -595,6 +646,9 @@
   });
   const actions={
     close:()=>modal.close(),home:()=>show('home'),
+    daily:openDaily,dailyBack,dailyStart,
+    monthMove:n=>{month=daily.shiftMonth(month,+n);pickedDay='';show('daily',false)},
+    dayInfo:id=>{pickedDay=id;show('daily',false);$('.calendar-day.is-picked')?.focus({preventScroll:true})},
     study:()=>catalog(false),catalog:()=>catalog(true),
     studyGrade:id=>{state.study.grade=+id;save();catalog(false)},
     subject:id=>{state.study.subject=id;save();catalog(false)},
@@ -654,6 +708,7 @@
     if(e.key==='Escape'&&e.target.id==='unit-search'&&searchTerm)return;
     if(e.key==='Escape'&&['giftPicker','giftDone'].includes(screen))return giftBack();
     if(e.key==='Escape'&&['shop','shopDone'].includes(screen))return shopBack();
+    if(e.key==='Escape'&&screen==='daily')return dailyBack();
     if(e.key==='Escape'&&screen!=='home'){if(['practice','studyEnd'].includes(screen))catalog();else show('home');return}
     if((screen==='learn'||screen==='practice')&&!task()?.status&&!G.question(task()).choices){
       if(/^[0-9.]$/.test(e.key)){e.preventDefault();digit(e.key)}
@@ -672,6 +727,7 @@
   // URLに入れるのは教材IDのみ。学習の履歴・設定や解答は共有しない。
   function followLink(){
     const hash=location.hash.slice(1);
+    if(hash==='daily'){openDaily();return}
     if(hash==='study'){catalog(false);return}
     if(hash==='shop'){openShop();return}
     if(hash==='gifts'){openGifts();return}
@@ -685,5 +741,9 @@
     card?.scrollIntoView({block:'center'});card?.focus({preventScroll:true});prepare(id);
   }
   window.addEventListener('hashchange',followLink);
+  window.addEventListener('pageshow',refreshDay);
+  window.addEventListener('focus',refreshDay);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
   followLink();
+  refreshDay();
 })();

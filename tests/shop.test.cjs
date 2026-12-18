@@ -3,13 +3,14 @@ const a=require('node:assert/strict');
 const {G,L,S,Shop}=require('../scripts/load.cjs');
 const reload=s=>G.restore(JSON.stringify(s));
 const wallet=Shop.wallet;
+const today='2026-12-18'; // この日のピックアップは算数。国語だけで５問以上正解すると合計＋３。
 function practise(s,n){
   s.study.subject='国語';
   const id='3-kanji-read',size=L.byId[id].questions.length;
   for(let i=0;i<n;i++){
     const t=S.begin(s.study,id,'from',1,L.byId[id].questions[i%size].id).tasks[0];
     t.value=G.question(t).answer;
-    G.respond(s,t);S.advance(s.study);
+    G.respond(s,t,'check',today);S.advance(s.study);
   }
 }
 function purchase(s,id){
@@ -39,24 +40,24 @@ test('使える星は正解で増え、答えの表示・再読み込み・二�
   const s=G.initial();
   a.deepEqual(wallet(s),{earned:0,spent:0,balance:0});
   const r=S.begin(s.study,'3-m-times');
-  G.respond(s,r.tasks[0],'explain');S.advance(s.study);
+  G.respond(s,r.tasks[0],'explain',today);S.advance(s.study);
   for(const [i,t] of r.tasks.slice(1).entries()){
     t.hint=i===0;t.value=G.question(t).answer;
-    G.respond(s,t);G.respond(s,t);S.advance(s.study);
+    G.respond(s,t,'check',today);G.respond(s,t,'check',today);S.advance(s.study);
   }
-  a.equal(wallet(s).balance,4);a.equal(Shop.buy(s,'ink'),false);
+  a.equal(wallet(s).balance,7);a.equal(Shop.buy(s,'topknot'),false);
   const retry=S.retry(s.study,r);
-  const t=retry.tasks[0];t.value=G.question(t).answer;G.respond(s,t);
-  a.equal(wallet(reload(s)).balance,5);
-  a.equal(purchase(s,'ink'),true);a.equal(s.room.hairstyle,'ink');
-  a.deepEqual(wallet(reload(s)),{earned:5,spent:5,balance:0});
+  const t=retry.tasks[0];t.value=G.question(t).answer;G.respond(s,t,'check',today);
+  a.equal(wallet(reload(s)).balance,10);
+  a.equal(purchase(s,'topknot'),true);a.equal(s.room.hairstyle,'topknot');
+  a.deepEqual(wallet(reload(s)),{earned:10,spent:10,balance:0});
   a.equal(G.giftInfo(s).available,1);
   a.equal(G.claimStudy(s,'baker'),true);a.equal(wallet(s).balance,0);
-  a.equal(G.owned(reload(s),'ink'),true);
+  a.equal(G.owned(reload(s),'topknot'),true);
 });
 test('不明なID・所持品・残高不足で購入しても星や部屋を変えない。買える状態での二度押しも防ぐ',()=>{
   const s=G.initial();
-  practise(s,65);
+  practise(s,62);
   const old=G.copy(s);
   for(const id of [null,{},['ink'],'__proto__','constructor','toString','none','pony','sakura','star','trophy']){
     a.equal(purchase(s,id),false);
@@ -76,7 +77,7 @@ test('目標を変更・解除できる。別の品を買っても残り、目�
   a.equal(Shop.target(s,'indigo'),true);a.equal(reload(s).shop.goal,'indigo');
   Shop.target(s,'panda');a.equal(s.shop.goal,'panda');
   Shop.target(s,'');a.equal(s.shop.goal,'');
-  Shop.target(s,'cloudbed');practise(s,75);
+  Shop.target(s,'cloudbed');practise(s,72);
   purchase(s,'ink');a.equal(s.shop.goal,'cloudbed');a.equal(Shop.buy(s,'cloudbed'),false);
   practise(s,5);
   a.equal(purchase(s,'cloudbed'),true);a.equal(s.shop.goal,'');
@@ -88,7 +89,7 @@ test('旧版の星・全単元ごほうび・お話・トロフィーを引き�
   practise(old,128);
   for(const id of G.prizes)a.equal(G.claimStudy(old,id),true);
   G.equip(old.room,'trophy');
-  old.gifts.push('star');old.room.hair='star';delete old.shop;
+  old.gifts.push('star');old.room.hair='star';delete old.shop;delete old.daily;
   const s=reload(old),before=G.giftInfo(s);
   a.deepEqual(s.shop,Shop.initial());a.equal(wallet(s).balance,128);
   for(const id of ['rainbow','aqua','macaron'])a.equal(purchase(s,id),true);
@@ -97,10 +98,10 @@ test('旧版の星・全単元ごほうび・お話・トロフィーを引き�
   a.deepEqual(wallet(s),{earned:128,spent:120,balance:8});
   const t=reload(s);
   practise(t,5);
-  a.deepEqual(wallet(reload(t)),{earned:133,spent:120,balance:13});
+  a.deepEqual(wallet(reload(t)),{earned:136,spent:120,balance:16});
 });
 test('記録ファイルでは商品IDを照合し、書き換えられた残高や購入数を信用しない',()=>{
-  const s=G.initial();practise(s,15);purchase(s,'ink');
+  const s=G.initial();practise(s,12);purchase(s,'ink');
   s.shop.balance=99999;s.shop.spent=-1;s.shop.bought.push('ink');
   s.shop.goal='ink';
   const clean=reload(s);a.deepEqual(clean.shop,{bought:['ink'],goal:''});
@@ -114,7 +115,7 @@ test('記録ファイルでは商品IDを照合し、書き換えられた残高
 });
 test('全42点を順に購入・再読込。全品購入後も練習で星は増え、買ったものはいつでも使える',()=>{
   const total=Shop.ids.reduce((n,k)=>n+Shop.items[k].price,0);
-  let s=G.initial();practise(s,total);
+  let s=G.initial();practise(s,total-3);
   const old=G.giftInfo(s);
   for(const id of Shop.ids){
     const previous=wallet(s).balance;

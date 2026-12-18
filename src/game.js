@@ -1,7 +1,7 @@
 // 保存するのは持ち物・配置と問題の進み具合だけ。問題本文や画像は保存しない。
 const Game = (() => {
   const {topics,stories,byId}=Curriculum;
-  const subjectNames=['国語','算数','理科','社会'];
+  const subjectNames=Daily.subjects;
   const equipment={
     ...Object.fromEntries(StarShop.ids.map(id=>[id,StarShop.items[id].name])),
     violet:'すみれの服',mint:'ミントの服',berry:'いちごの服',sky:'星空のドレス',
@@ -65,7 +65,7 @@ const Game = (() => {
   const startRoom=()=>({dress:'violet',hairstyle:'bob',hair:'pink',mat:'lilac',theme:'room',decoration:false,
     furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
   function initial(){
-    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
+    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),daily:Daily.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
   }
   function rowsAllowed(s,story,sub){
     const gr=s.tracks[sub]||story.grade;
@@ -115,6 +115,8 @@ const Game = (() => {
     }
     task.status=action==='skip'?'skip':action==='explain'?'explain':task.hint||task.tries?'help':'solo';
     delete task.miss;
+    const subject=task.qid?Lessons.byId[item.unitId].subject:topics[task.id].subject;
+    Daily.record(s,task,subject,today);
     if(task.qid){Study.record(s.study,task,today);return task.status}
     const id=task.id;
     const old=s.stats[id]||{count:0,solo:0,due:''};
@@ -174,7 +176,12 @@ const Game = (() => {
     ensure(d?.version===1&&has(byId,d.selected)&&Array.isArray(d.gifts)&&Array.isArray(d.later));
     s.selected=d.selected;s.sound=!!d.sound;s.reading=d.reading!==false;
     s.study=Study.restore(d.study,validInput);
-    s.shop=StarShop.restore(d.shop,s.study);
+    for(const [id,t] of Object.entries(d.stats)){
+      ensure(has(topics,id)&&count(t.count)&&count(t.solo)&&date(t.last)&&(!t.due||date(t.due))&&status(t.status));
+      s.stats[id]={count:t.count,solo:t.solo,last:t.last,due:t.due||'',status:t.status};
+    }
+    s.daily=Daily.restore(d.daily,s.study,s.stats);
+    s.shop=StarShop.restore(d.shop,s.study,s.daily);
     ensure(d.studyGifts===undefined||Array.isArray(d.studyGifts));
     s.studyGifts=[...new Set((d.studyGifts||[]).filter(x=>prizes.includes(x)))];
     ensure(s.studyGifts.length<=Study.earnings(s.study).earned);
@@ -187,10 +194,6 @@ const Game = (() => {
     s.room={dress:r.dress,hairstyle,hair:r.hair,mat:r.mat,theme:themes.includes(r.theme)?r.theme:'room',decoration:!!r.decoration&&owned(s,'garland'),furniture:{}};
     for(const [id,p] of Object.entries(r.furniture)){
       if(has(pieces,id)&&owned(s,id)&&Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100))s.room.furniture[id]=p;
-    }
-    for(const [id,t] of Object.entries(d.stats)){
-      ensure(has(topics,id)&&count(t.count)&&count(t.solo)&&date(t.last)&&(!t.due||date(t.due))&&status(t.status));
-      s.stats[id]={count:t.count,solo:t.solo,last:t.last,due:t.due||'',status:t.status};
     }
     for(const [id,n] of Object.entries(d.completed)){ensure(has(byId,id)&&count(n));s.completed[id]=n}
     for(const [id,run] of Object.entries(d.runs)){

@@ -30,7 +30,7 @@ function ShopView({btn,icon,room,tile}){
     const amount=balance(s),goal=items[s.shop.goal];
     if(!goal)return btn('shop',sign+'星のお店<span class="usable">使える星</span>'+star(amount,18)+icon('right',15),'shop-link');
     const left=goal.price-amount;
-    return btn('shop',`<i>${tile(goal.id)}</i><span><b>${goal.name}</b><small>${left>0?`あと ${left}もん 正解で 買えるよ`:'星が たまったよ！'}</small>
+    return btn('shop',`<i>${tile(goal.id)}</i><span><b>${goal.name}</b><small>${left>0?`あと 星${left}こで 買えるよ`:'星が たまったよ！'}</small>
       <span class="goal-line"><span style="width:${Math.min(100,amount/goal.price*100)}%"></span></span></span>
       <span class="goal-price">${left>0?star(amount,17)+' / '+goal.price:star(goal.price,17)+'で 買う'}<small>星のお店へ</small></span>${icon('right',16)}`,'shop-link with-goal'+(left<=0?' reached':''));
   }
@@ -52,7 +52,7 @@ function ShopView({btn,icon,room,tile}){
     const wish=btn('wish',icon('heart',19)+(goal?'ほしいもの':'ほしい！'),'wish'+(goal?' chosen':''),choice,`aria-pressed="${goal}" aria-label="${name}を ほしいもの${goal?'からはずす':'にする'}"`);
     const action=owned?btn('useProduct',icon('check',20)+'これを つかう','primary'):
       price<=amount?btn('checkout','星で 買う'+icon('right',17),'primary buy'):btn('earnStars','星をあつめる'+icon('right',17),'primary');
-    const status=owned?'もっているよ':price>amount?`あと ${price-amount}もん 正解で 買えるよ`:'今 買えるよ！';
+    const status=owned?'もっているよ':price>amount?`あと 星${price-amount}こで 買えるよ`:'今 買えるよ！';
     return `<section class="store">
       <div class="market-top"><h1>${sign} 星のお店</h1>
         ${btn('wallet',`<span>使える星</span>${star(amount,25)}${icon('info',17)}`,'wallet','','aria-label="使える星 '+amount+'こ。星のきろくを見る"')}
@@ -76,7 +76,7 @@ function ShopView({btn,icon,room,tile}){
           <div class="inventory">${cards}</div>
         </section>
       </div>
-      <p class="shop-tip">${icon('heart',17)} 「ほしい！」で めあてを １つ きめよう。<wbr>１もん 正解で 星１こ。お金は いらないよ。</p>
+      <p class="shop-tip">${icon('heart',17)} 「ほしい！」で めあてを １つ きめよう。<wbr>単元や ミッションで 星を あつめよう。お金は いらないよ。</p>
     </section>`;
   }
   function checkout(s,id){
@@ -91,9 +91,11 @@ function ShopView({btn,icon,room,tile}){
   }
   function record(s){
     const {earned,spent,balance}=wallet(s),goal=items[s.shop.goal];
+    const bonus=Daily.ledger(s.daily);
     return `<div class="purse">
       <div class="checkout-sum"><span>集めた星${star(earned)}</span>−<span>使った星${star(spent)}</span>＝<span>使える星${star(balance)}</span></div>
-      <p>「教科・単元」で １もん 正解すると、星を１こ もらえるよ。ヒントや ふくしゅうも OK！</p>
+      <div class="star-sources"><div>単元で 正解<b>${star(Study.stars(s.study),17)}</b></div><div>ミッション<b>${star(bonus.missionStars,17)}</b></div><div>れんぞく<b>${star(bonus.streakStars,17)}</b></div></div>
+      <p>「教科・単元」で １もん 正解すると 星１こ。お話でも れんしゅうでも、ミッションや れんぞくで さらに 星が もらえるよ。</p>
       <p>お店で 星を つかっても、ごほうびや トロフィーの 星は へらないよ。</p>
       ${goal?`<h3>ほしいもの</h3>${link(s)}`:''}
       <h3>買ったもの　${s.shop.bought.length} / ${ids.length} 点</h3>

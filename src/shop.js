@@ -45,9 +45,9 @@ const StarShop=(()=>{
   const ids=Object.keys(items);
   const has=id=>typeof id==='string'&&Object.hasOwn(items,id);
   const initial=()=>({bought:[],goal:''});
-  // 単元の星は消さず、持っている商品の合計だけを、使える星から差し引く。
+  // 正解の星とボーナスの合計から、持っている商品の合計だけを差し引く。
   function wallet(s){
-    const earned=Study.stars(s.study);
+    const earned=Study.stars(s.study)+Daily.ledger(s.daily).total;
     const spent=s.shop.bought.reduce((n,id)=>n+items[id].price,0);
     return {earned,spent,balance:earned-spent};
   }
@@ -62,12 +62,12 @@ const StarShop=(()=>{
     s.shop.goal=id;
     return true;
   }
-  function restore(raw,study){
+  function restore(raw,study,daily){
     if(raw===undefined)return initial();
     const invalid=()=>{throw Error('お店の記録が正しくありません')};
     if(!Array.isArray(raw?.bought)||!raw.bought.every(has))invalid();
     const shop={bought:[...new Set(raw.bought)],goal:''};
-    if(wallet({study,shop}).balance<0)invalid();
+    if(wallet({study,shop,daily}).balance<0)invalid();
     if(has(raw.goal)&&!shop.bought.includes(raw.goal))shop.goal=raw.goal;
     return shop;
   }
