@@ -8,27 +8,7 @@
 
 /* ホームと単元の入口 */
 .week-icon,.week-medal{display:block;width:40px;height:40px;flex:none}
-.mission-links{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:13px;margin-bottom:14px}
-.mission-links .daily-entry{margin:0;gap:10px;padding:6px 14px}
-.mission-links .day-dots{display:none}
-.mission-links .day-summary{display:block}
-.mission-links .day-summary small{display:block;font-size:14px;line-height:1.45}
-.week-entry{display:flex;gap:12px;justify-content:flex-start;width:100%;color:#634585;border:1.6px solid #c8b4df;border-radius:20px;background:linear-gradient(110deg,#f0e6ff,#fffafd 62%,#ffedf5);box-shadow:0 3px #c8b2de70;padding:6px 15px}
-.week-entry.ready{background:linear-gradient(110deg,#ffedf4,#fff7ed 62%,#ffeabb);border-color:#e9ac85}
-.week-summary{flex:1;text-align:left}
-.week-summary strong,.week-section-head,.week-section-head h2,.week-title,.week-title h1,.week-goal,.week-history p,.week-history article,.week-switch,.week-start,.week-action,.week-alert,.week-item small,.set-choice small{display:flex;align-items:center;gap:8px}
-.week-summary strong{white-space:nowrap}
-.mission-links .day-summary strong,.week-summary strong{font-size:19px;line-height:1.4}
-.week-summary em{background:#8553a9;color:white;font-size:16px;padding:2px 12px;border-radius:20px;font-style:normal;letter-spacing:.05em}
-.week-entry.ready em{background:#af4a71}
-.week-summary small{display:block;color:#814d75;font-size:14px;line-height:1.45}
-.week-entry.ready small{color:#a34325}
-.mission-links.compact{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 0}
-.week-entry.is-short{border-radius:15px;gap:8px;min-height:44px;padding:4px 13px}
-.is-short .week-summary{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.is-short :is(.week-icon,.week-medal){width:30px;height:30px}
-.is-short .week-summary strong,.is-short .week-summary em{font-size:16px}
-.is-short .week-summary em{color:inherit;padding:0;background:transparent;letter-spacing:0}
+.week-section-head,.week-section-head h2,.week-title,.week-title h1,.week-goal,.week-history p,.week-history article,.week-switch,.week-start,.week-action,.week-alert,.week-item small,.set-choice small{display:flex;align-items:center;gap:8px}
 .item.week-locked>.icon{background:#985dbe;fill:#eaddff}
 .item.week-locked i{opacity:.84}
 .to-week{padding:6px 10px;font-size:14px;color:#714d92;gap:4px}
@@ -134,69 +114,11 @@ dialog.week-catalog{width:min(94vw,840px)}
 .week-confirm b{color:#904694}
 .week-confirm .confirm{margin-top:19px}
 .week-confirm .confirm button{font-size:16px;padding:11px 16px;border-radius:16px;min-height:45px}
-/* 入口は小さな画面でも今日と今週を並べて表示する */
-@media(max-width:1100px){
- .mission-links{gap:10px}
- .mission-links .daily-entry,.mission-links .week-entry{padding-inline:10px;gap:7px}
- .mission-links .day-summary strong,.week-summary strong{font-size:17px}
- .is-short .week-summary strong{font-size:15px}
- .mission-links.compact .daily-progress{font-size:15px}
- .mission-links .run-tag{gap:2px;flex-direction:column;padding:4px 8px;white-space:nowrap}
- .mission-links .run-tag .bloom{display:none}
-}
-@media(max-width:900px){
- .mission-links{grid-template-columns:repeat(2,minmax(0,1fr))}
- .mission-links .daily-entry,.mission-links .week-entry{padding-inline:8px;gap:6px}
- .mission-links .run-tag{font-size:12px}
- .mission-links .daily-entry .daily-icon,.week-entry .week-icon,.week-entry .week-medal{width:32px;height:32px}
- .mission-links .day-summary strong,.mission-links .week-summary strong{font-size:16px;gap:5px}
- .mission-links .day-summary em,.week-summary em{font-size:14px;padding:1px 9px}
- .mission-links .day-summary small,.mission-links .week-summary small{font-size:13px}
-}
-@media(max-width:850px){
- .mission-links.compact .daily-progress,.mission-links.compact .week-entry{padding:5px 8px;font-size:14px;gap:5px;justify-content:space-between}
- .compact .week-entry .week-summary{flex:none}
- .compact .week-entry .week-summary strong{font-size:14px}
- .compact .week-entry .week-summary em{padding:0;font-size:14px}
- .compact .week-summary small,.compact .daily-progress small{display:none}
-}
-@media(max-width:795px){
- .mission-links .daily-entry .run-tag{display:none}
- .mission-links :is(.week-entry,.daily-entry)>.icon{margin-left:auto}
-}
 @media(max-width:565px){
- .mission-links,.mission-links.compact{gap:8px;margin-bottom:11px}
- .mission-links.compact{margin:12px 0 0}
- .mission-links :is(.daily-entry,.week-entry){display:grid;grid-template-columns:27px 1fr;gap:1px 4px;justify-items:start;align-content:center;border-radius:15px;padding:6px 7px}
- .mission-links :is(.daily-entry,.week-entry)>.icon,.compact .daily-progress>.icon{display:none}
- .mission-links .daily-entry .daily-icon,.mission-links .week-entry :is(.week-icon,.week-medal){width:27px;height:27px}
- .mission-links:not(.compact) :is(.day-summary,.week-summary){display:contents}
- .mission-links:not(.compact) :is(.daily-entry,.week-entry){position:relative}
- .mission-links:not(.compact) :is(.day-summary,.week-summary) strong{font-size:clamp(13px,3.85vw,17px);line-height:1.35}
- .mission-links:not(.compact) :is(.day-summary,.week-summary) em{position:absolute;bottom:5px;right:9px;font-size:12px;padding:1px 7px}
- .mission-links:not(.compact) .day-summary small{display:none}
- .mission-links:not(.compact) .daily-entry .run-tag,.mission-links:not(.compact) .week-summary small{
-   grid-column:1/-1;display:block;background:none;line-height:1.5;font-size:12px;margin-left:3px;padding:0}
- .run-tag small{font-size:11px}
- .compact .daily-progress,.compact .week-entry{min-height:47px}
- .compact .daily-progress .daily-icon,.compact .week-entry :is(.week-icon,.week-medal){display:none}
- .compact .week-entry .week-summary,.compact .daily-progress b{width:100%;text-align:center}
- .compact .week-entry .week-summary strong{width:100%;justify-content:center}
- .mission-links.compact .week-entry{display:flex}
- .mission-links.compact .daily-progress,.compact .week-entry .week-summary strong,.compact .week-entry .week-summary em{font-size:clamp(12px,3.6vw,15px)}
- .study-done .mission-links.compact :is(.daily-progress,.week-entry){padding:4px 1px}
- .mission-links.compact :is(.daily-progress,.week-entry){padding-inline:3px}
- .week-entry.is-short .week-summary{flex-wrap:wrap}
- .week-entry.is-short .week-summary strong{white-space:normal}
  .to-week{font-size:13px;padding-inline:8px}
  body[data-view="daily"] .header-right{gap:6px}
 }
 @media(max-width:370px){
- .mission-links :is(.daily-entry,.week-entry){grid-template-columns:22px 1fr;padding:6px 5px;gap:1px 3px}
- .mission-links .daily-entry .daily-icon,.mission-links .week-entry :is(.week-icon,.week-medal){width:22px;height:22px}
- .mission-links:not(.compact) :is(.day-summary,.week-summary) em{right:5px;font-size:11px;padding-inline:5px}
- .mission-links:not(.compact) .daily-entry .run-tag,.mission-links:not(.compact) .week-summary small{font-size:11px;margin-left:0}
- .mission-links .run-tag small{display:none}
  .to-week .icon{display:none}
 }
 @media(min-width:841px) and (max-width:1060px){
@@ -303,6 +225,6 @@ dialog.week-catalog{width:min(94vw,840px)}
 }
 @media(max-width:370px) and (max-height:630px){
  body[data-view="home"] #app{padding:7px 0 8px}
- .mission-links:not(.compact){margin-bottom:9px}
- .mission-links:not(.compact)>button{padding-block:3px}
+
+
 }

@@ -1,0 +1,214 @@
+/* 季節の限定品 */
+:root{
+ --dolls11:url(assets/dolls11.webp);--dolls12:url(assets/dolls12.webp);--dolls13:url(assets/dolls13.webp);
+ --salon6:url(assets/salon6.webp);--salon7:url(assets/salon7.webp);
+ --seasonfirst:url(assets/seasonfirst.webp);--seasonlast:url(assets/seasonlast.webp);
+}
+.sheet-dolls11,.sheet-dolls12,.sheet-dolls13,.sheet-salon6,.sheet-salon7,.sheet-seasonlast{filter:url(#game-alpha)}
+.sheet-seasonfirst{filter:url(#season-alpha)}
+
+
+/* 今日・今週・今月の進み具合。学習のまとめでは画面より狭い枠に入る。 */
+.mission-links{container:missions / inline-size;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:14px;min-width:0}
+.mission-links.compact{margin:14px 0 0}
+.mission-entry{--border:#ebba9d;--paper:#fff1d4;--tint:#fff2ec;--badge:#ad4e68;--note:#89532d;--title:#604368;
+  display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;min-height:59px;gap:9px;padding:5px 13px;
+  color:var(--title);background:linear-gradient(115deg,var(--paper),#fffdf9 56%,var(--tint));border:1.6px solid var(--border);
+  border-radius:19px;box-shadow:0 3px color-mix(in srgb,var(--border),transparent 40%)}
+.week-entry{--border:#cbb2e2;--paper:#f1e6ff;--tint:#fff0fa;--badge:#8357a0;--note:#804d77;--title:#634482}
+.month-entry,.mission-entry.complete{--border:#99d2c1;--paper:#dff9eb;--tint:#f3fae3;--badge:#257663;--note:#336a54;--title:#295e60}
+.mission-entry.ready{--tint:#fff3cc;--note:#a03e41}
+.mission-entry.is-short{border-radius:15px;min-height:46px;padding:6px 10px}
+.mission-copy{display:block;min-width:0;flex:1;text-align:left}
+.mission-copy strong{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.4;white-space:nowrap}
+.mission-copy em{font-size:15px;letter-spacing:.04em;font-style:normal;color:white;padding:1px 10px;border-radius:18px;background:var(--badge)}
+.mission-copy small{display:block;font-size:13px;line-height:1.5;color:var(--note);text-wrap:pretty}
+.mission-copy .mission-short{display:none}
+.mission-entry>:first-child{width:40px;height:40px;flex:none}
+.mission-entry.is-short>:first-child{width:30px;height:30px}
+.is-short .mission-copy strong{font-size:16px}
+.compact .mission-copy small{display:none}
+.book .mission-entry+.summary{margin-top:15px}
+.book .mission-entry{flex-wrap:wrap}
+.book .mission-entry .mission-copy strong{white-space:normal}
+.is-short .mission-copy em{font-size:14px}
+@container missions (max-width:990px){
+ .mission-entry{gap:6px;padding-inline:9px}
+ .mission-entry>:first-child{width:33px;height:33px}
+ .mission-copy strong{font-size:16px;gap:6px}
+ .mission-copy em{font-size:14px;padding-inline:8px}
+ .mission-copy small{font-size:12px}
+}
+@container missions (max-width:880px){
+ .mission-entry,.mission-entry.is-short{gap:5px;padding-inline:7px}
+ .mission-entry>.icon{display:none}
+ .mission-copy strong,.is-short .mission-copy strong{font-size:15px;gap:5px}
+ .mission-copy em,.is-short .mission-copy em{font-size:13px;padding-inline:7px}
+ .mission-entry .mission-hint{display:none}
+ .mission-copy .mission-short{display:block}
+ .is-short .mission-copy .mission-short{display:none}
+}
+@container missions (max-width:730px){
+ .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:29px;height:29px}
+ .mission-copy strong,.is-short .mission-copy strong{font-size:14px}
+ .mission-copy em,.is-short .mission-copy em{font-size:12px;padding-inline:5px}
+}
+@container missions (max-width:670px){
+ .mission-word{display:none}
+ .mission-entry,.mission-entry.is-short{justify-content:center;border-radius:15px}
+ .mission-copy{flex:none}
+ .mission-copy strong,.is-short .mission-copy strong{font-size:16px;gap:7px}
+ .mission-copy em,.is-short .mission-copy em{font-size:13px;padding:1px 8px}
+ .mission-entry>:first-child{width:33px;height:33px}
+}
+@container missions (max-width:470px){
+ .mission-entry,.mission-entry.is-short{padding:5px 3px;gap:2px 4px;min-height:53px;display:grid;
+   grid-template-columns:auto auto;align-content:center;justify-items:center}
+ .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:24px;height:24px}
+ .mission-copy{display:contents}
+ .mission-copy strong,.is-short .mission-copy strong{font-size:15px;gap:4px}
+ .mission-copy em,.is-short .mission-copy em{font-size:12px;padding-inline:5px}
+ .mission-copy small{grid-column:1/-1;font-size:11px;line-height:1.4;white-space:nowrap}
+ .mission-entry.is-short{min-height:42px}
+}
+@container missions (max-width:333px){
+ .mission-entry>:first-child,.mission-entry.is-short>:first-child{width:21px;height:21px}
+ .mission-entry,.mission-entry.is-short{padding-inline:1px;gap:2px;min-height:48px}
+ .mission-entry.is-short{min-height:40px}
+ .mission-copy strong,.is-short .mission-copy strong{font-size:14px;gap:3px}
+ .mission-copy em,.is-short .mission-copy em{font-size:11px;padding-inline:4px}
+ .mission-copy small{font-size:10px}
+}
+@container missions (max-width:287px){
+ .mission-entry.is-short>:first-child{display:none}
+ .mission-entry.is-short{display:flex}
+}
+@media(max-width:700px){
+ .mission-links,.mission-links.compact{gap:6px}
+ .mission-links:not(.compact){margin-bottom:10px}
+ .book .mission-entry{padding:6px;gap:4px}
+ .book .mission-entry .mission-copy strong{font-size:14px;gap:5px}
+}
+/* 各月の色とシール */
+.season-1,.season-3,.season-4{--accent:#9c3e65;--light-edge:#efb8c9;--soft:#fff0f5;--deep:#c75573}
+.season-2,.season-6,.season-7{--accent:#485895;--light-edge:#c3c6f2;--soft:#f3f3ff;--deep:#706bc3}
+.season-5,.season-8,.season-12{--accent:#23634f;--light-edge:#99d4b3;--soft:#e9faef;--deep:#288269}
+.season-9,.season-10,.season-11{--accent:#8e4e2d;--light-edge:#edc495;--soft:#fff2da;--deep:#b46136}
+.season-seal{display:grid;place-items:center;position:relative;flex:none;width:38px;height:38px;border-radius:50%;
+  background:#fffefa;border:1.7px solid var(--light-edge);box-shadow:0 2px 0 #81543424,0 0 0 3px var(--soft)}
+.season-seal i{display:grid;place-items:center;container-type:size;width:88%;height:88%}
+.season-seal .sprite{width:min(100cqw,calc(100cqh * var(--ratio)))}
+.season-seal.earned{border-color:#de9f38;box-shadow:0 0 0 3px #ffe9a6;background:#fff8dd}
+.season-seal.earned:after{position:absolute;content:"";right:-8%;bottom:-6%;width:39%;height:39%;
+  background:#f8ab32;clip-path:polygon(50% 0,64% 33%,100% 37%,73% 62%,81% 100%,50% 81%,18% 100%,26% 62%,0 37%,37% 33%)}
+.item.season-locked>.icon{background:#d3f6df;color:#13765c;fill:#75c39c}
+.item.season-locked i{opacity:.85}
+.set-notices:not(:empty){display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:10px 0 0}
+.set-notices .week-alert{margin:0}
+.week-alert.season-alert{border-color:#96cbb6;color:#206552;background:#f4fff3;box-shadow:0 3px #b3d8bd}
+.season-alert .season-seal{width:31px;height:31px}
+/* 今月の目標と季節セット */
+body[data-view="monthly"] .shell{width:min(1090px,94vw)}
+.monthly-page .week-title{margin-top:5px;color:var(--accent)}
+.monthly-page .week-title h1{gap:13px}
+.monthly-page .week-title .season-seal{width:48px;height:48px}
+.monthly-page .week-title>span{background:var(--soft);color:var(--accent);border:1.5px solid var(--light-edge)}
+.monthly-page .week-panel{border-color:var(--light-edge);box-shadow:0 5px #c3d4c64d,0 9px 22px #9550730d}
+.monthly-page .week-panel:before{background:repeating-linear-gradient(-50deg,var(--light-edge) 0 13px,var(--soft) 13px 26px,#ffd9a1 26px 39px,#fff1cb 39px 52px)}
+.monthly-page .week-section-head h2,.monthly-page .week-switch h3,.monthly-page .week-history-link{color:var(--accent)}
+.monthly-page .week-item b,.season-library .set-choice b{text-wrap:balance}
+.monthly-page .week-ratio{background:var(--deep)}
+.monthly-page .week-switch .month-arrow,.monthly-page .week-all,.monthly-page .week-shortcut{background:var(--soft);color:var(--accent);border-color:var(--light-edge);box-shadow:0 2px var(--light-edge)}
+.monthly-page .week-history-link{padding-top:12px}
+.monthly-page .week-history-link .season-seal,.season-shelf .week-section-head .season-seal{width:32px;height:32px;margin-right:3px}
+.month-task{--line:#edbe87;--strong:#8b4d19;--paper:#fff6de;background:var(--paper);border:1.5px solid var(--line);padding:12px 14px;border-radius:18px}
+.mt-subjects{--line:#abcbeb;--strong:#306095;--paper:#eef7ff}
+.mt-days{--line:#e8b4c2;--strong:#a1466c;--paper:#fff2f7}
+.month-task.achieved{--line:#a2d5bd;--strong:#21715a;--paper:#edfbf1}
+.month-task .week-goal{margin-bottom:9px}
+.month-line{height:12px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:white}
+.month-line span{display:block;height:100%;border-radius:10px;background:repeating-linear-gradient(-45deg,#eea039 0 8px,#ffc057 8px 16px)}
+.achieved .month-line span{background:repeating-linear-gradient(-45deg,#4fa786 0 8px,#67c399 8px 16px)}
+.month-numbers{display:flex;justify-content:space-between;font-size:13px;color:var(--strong);padding-top:3px}
+.monthly-page .week-sub{flex-direction:column;line-height:1.25;gap:1px;min-height:49px}
+.monthly-page .week-sub small{display:flex;align-items:center;gap:1px;font-size:13px}
+.month-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.month-dates span{color:#825265;text-align:center;background:#fff;border:1px dashed #ecc6d2;padding:5px 0 4px;border-radius:13px}
+.month-dates small{display:block;font-size:12px;margin-top:2px}
+.month-dates .icon{color:#daafbc;fill:#fff1f1}
+.month-dates .filled{background:#fffdf0;border-style:solid;border-color:#efc790}
+.month-dates .filled .icon{color:#c65176;fill:#ff96a9}
+.other-season{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.other-season:not(:empty){margin-top:9px}
+.other-season button{font-size:14px;padding:5px 10px;gap:3px}
+.season-shelf .week-section-head h2{white-space:nowrap}
+.other-season .pending,.season-library .set-choice.pending{background:#ffefce;border-color:#dda657;color:#8b4332;box-shadow:0 3px #e9c791}
+.season-library .set-choice.pending small{color:#853813}
+.season-library .set-choice.selected{border-color:#ac7bc8;box-shadow:0 3px #be8cd8,inset 0 0 0 1px #c99fe7}
+dialog.season-album{width:min(94vw,710px)}
+.season-year{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#614483}
+.season-history p{font-size:14px;text-align:center;line-height:1.6;margin:8px 0 14px;text-wrap:pretty}
+.season-stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 9px}
+.season-stamp{flex-direction:column;gap:3px;position:relative;min-width:0;border-radius:17px;padding:6px 1px;
+  color:var(--accent);background:var(--soft);border:1.5px solid var(--light-edge);box-shadow:0 3px #8f6a6920}
+.season-stamp.current{box-shadow:inset 0 0 0 2px var(--deep),0 3px var(--light-edge)}
+.season-stamp b{font-size:15px}
+.season-stamp .season-seal{width:58px;height:58px;margin:2px 0 4px}
+.season-stamp:not(.won) .season-seal{border-style:dashed;box-shadow:none}
+.season-stamp:not(.won) .season-seal i{opacity:.45;filter:grayscale(.7)}
+.season-stamp>span:not(.season-seal){font-size:12px;color:#69536a}
+.season-stamp small{font-size:12px;display:inline-flex;align-items:center;gap:3px}
+.season-stamp.won small{color:#17664b}
+@media(min-width:841px) and (max-width:1060px){
+ .month-task{padding:10px}
+ .monthly-page .week-sub{font-size:15px}
+ .monthly-page .week-section-head .season-seal{width:26px;height:26px}
+}
+@media(max-width:630px){
+ .season-stamps{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 6px}
+ .season-year h3{font-size:18px}
+ .season-history p{font-size:13px}
+ .season-stamp .season-seal{width:50px;height:50px}
+ .season-stamp>span:not(.season-seal){font-size:11px}
+ .season-stamp small{font-size:11px}
+ .monthly-page .week-title .season-seal{width:34px;height:34px}
+ .monthly-page .week-title h1{gap:7px}
+ .monthly-page .week-title>span{font-size:13px;padding:5px 9px}
+ .season-library .set-choice small{font-size:11px}
+}
+@media(max-width:530px){
+ .monthly-page .week-title{margin:3px 2px 13px}
+ .monthly-page .week-title h1{font-size:19px}
+ .monthly-page .week-title .season-seal{width:30px;height:30px}
+ .month-task{padding:8px 10px;border-radius:16px}
+ .month-dates .icon{width:18px;height:18px}
+ .month-dates small,.month-numbers{font-size:12px}
+ .monthly-page .week-sub small{font-size:12px}
+ .monthly-page .week-sub{min-height:43px}
+ .monthly-page .week-section-head .season-seal{width:26px;height:26px}
+ .other-season button{font-size:13px;padding-inline:8px}
+}
+@media(max-width:389px){
+ .monthly-page .week-title h1{font-size:17px}
+ .monthly-page .week-title>span{padding:5px 6px;font-size:12px}
+ .monthly-page .week-title .season-seal{display:none}
+ .monthly-page .week-section-head .season-seal{width:22px;height:22px}
+ .month-task{padding-inline:7px}
+ .month-dates{gap:3px}
+ .month-dates small{font-size:10px}
+ .monthly-page .week-history-link{font-size:13px}
+ .monthly-page .week-history-link .season-seal{width:26px;height:26px}
+ .season-year h3{font-size:16px}
+ .season-stamp .season-seal{width:43px;height:43px}
+ .season-stamp>span:not(.season-seal){font-size:10px;letter-spacing:-.05em}
+ .season-library .set-choice small,.season-stamp small{font-size:10px}
+}
+@media(max-width:350px){
+ /* プレゼントずかんが３けたになっても、音と保護者のボタンを同じ行に収める。 */
+ .header .count .icon{margin-right:0;width:16px}
+ .header .count b{font-size:15px}
+ .season-shelf .week-item b{font-size:10.5px;letter-spacing:-.05em}
+ .season-shelf .week-section-head h2{font-size:14px}
+ .season-shelf .week-section-head .season-seal{margin-right:0}
+ .season-shelf .week-all{padding-inline:4px;font-size:11px}
+}

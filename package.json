@@ -1,10 +1,10 @@
 {
   "name": "watashi-no-atelier",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/logic.test.cjs tests/study.test.cjs tests/rewards.test.cjs tests/shop.test.cjs tests/daily.test.cjs tests/weekly.test.cjs",
-    "qa": "node tests/browser.cjs && node tests/study-browser.cjs && node tests/rewards-browser.cjs && node tests/shop-browser.cjs && node tests/daily-browser.cjs && node tests/weekly-browser.cjs"
+    "test": "node --test tests/logic.test.cjs tests/study.test.cjs tests/rewards.test.cjs tests/shop.test.cjs tests/daily.test.cjs tests/weekly.test.cjs tests/monthly.test.cjs",
+    "qa": "node tests/browser.cjs && node tests/study-browser.cjs && node tests/rewards-browser.cjs && node tests/shop-browser.cjs && node tests/daily-browser.cjs && node tests/weekly-browser.cjs && node tests/monthly-browser.cjs"
   }
 }

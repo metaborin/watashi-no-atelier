@@ -27,18 +27,15 @@ function DailyView({btn,icon,shopLink}){
   const coin=(n,size=20)=>`<span class="coin">${icon('star',size)}＋${n}</span>`;
   const dateText=day=>`${Number(day.slice(5,7))}月${Number(day.slice(8))}日`;
   const status=s=>Daily.status(s,Game.day());
-  function entry(s){
+  function entry(s,compact=false){
     const d=status(s),finished=d.done===3;
-    const hint=finished?`今日の ボーナス　星${d.stars}こ！`:!d.tasks[2].done?`今日は ${d.focus}で 星をあつめよう`:`あと ${5-d.correct}もんで 全部クリア！`;
-    const run=d.streak?`${d.stamped?'':'<small>きのうまで</small>'}<span>${d.streak===1?'１日目':d.streak+'日れんぞく'}</span>`:'まずは１もん';
-    return btn('daily',`${calendarIcon}<span class="day-summary"><strong>今日のミッション <em>${d.done}/3</em></strong><small>${hint}</small></span>
-      <span class="day-dots" aria-hidden="true">${d.tasks.map(m=>`<i class="${m.done?'lit':''}">${m.done?sun:icon('star',23)}</i>`).join('')}</span>
-      <span class="run-tag">${d.stamped?stamp(d.streak):''}${run}</span>${icon('right',19)}`,'daily-entry'+(finished?' complete':''));
+    const run=d.streak?(d.streak===1?'１日目':d.streak+'日れんぞく'):'まずは１もん';
+    const tip=finished?`ボーナス 星${d.stars}こ！`:!d.tasks[2].done?`日がわり・${d.focus}`:`あと${5-d.correct}もん`;
+    const hint=d.streak?`${d.stamped?'':'きのうまで'}${run}　${tip}`:tip;
+    return missionEntry(btn,icon,{action:'daily',label:'今日',art:calendarIcon,done:d.done,hint,shortHint:run,
+      style:finished?'complete':'',compact});
   }
-  function progress(s){
-    const d=status(s);
-    return btn('daily',`${calendarIcon}<b>今日のミッション ${d.done}/3</b><small>${d.stars?`ボーナス ${coin(d.stars,17)}`:`日がわり・${d.focus}`}</small>${icon('right',16)}`,'daily-progress');
-  }
+  const progress=s=>entry(s,true);
   function notice(t){
     const gift=Daily.notice(t);
     if(!gift)return '';

@@ -1,9 +1,7 @@
 // 週の目標と限定品。日別の正解数を使い、あとから開いた週の分も受け取れる。
 const Weekly=(()=>{
   'use strict';
-  const categories={dress:[],hairstyle:[],furniture:[]},items={};
-  // 服・髪型・家具の順。家具には標準位置と「ならべかえ」の位置を指定する。
-  const sets=[
+  const {sets,categories,items,ids,has}=missionSets([
     ['月うさぎのお茶会',['moonbunny','月うさぎワンピ'],['pinkloop','うさももループ'],['teatime','うさぎのワゴン',[70,92,25],[15,90]]],
     ['オーロラの海',['aurora','オーロラドレス'],['tide','オーロラウェーブ'],['jelly','くらげランプ',[87,85,17],[12,87]]],
     ['はちみつの森',['bee','みつばちの服'],['honeyroll','はちみつロール'],['honeychair','はちみついす',[71,92,24],[14,91]]],
@@ -16,14 +14,7 @@ const Weekly=(()=>{
     ['メロンソーダ',['melon','メロンソーダの服'],['sodatwin','ソーダツイン'],['sodachair','ソーダのいす',[70,93,23],[14,91]]],
     ['バラのぶとう会',['roseball','バラのドレス'],['ringlet','金色のたてロール'],['carriage','バラの馬車',[71,93,28],[16,93]]],
     ['銀河のぼうけん',['spacesuit','うちゅう服'],['silver','銀河ショート'],['rocket','ロケット本だな',[88,85,17],[13,85]]]
-  ].map(([title,...parts],index)=>({title,ids:parts.map(([id,name,place,alternate],i)=>{
-    const category=Object.keys(categories)[i];
-    categories[category].push(id);
-    items[id]={id,name,category,index,place,alternate};
-    return id;
-  })}));
-  const ids=Object.keys(items);
-  const has=id=>typeof id==='string'&&Object.hasOwn(items,id);
+  ]);
   const initial=()=>({claimed:[]});
   const dayAt=n=>new Date(n*86400000).toISOString().slice(0,10);
   const offset=n=>((n+3)%7+7)%7; // 1970年1月1日は木曜日

@@ -2,6 +2,7 @@
 'use strict';
 function WeeklyView({btn,icon,room,tile}){
   const W=Weekly,G=Game;
+  const sets=SetView({btn,icon,room,tile},W,'week');
   const info=s=>W.status(s,G.day());
   const date=d=>Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日';
   const period=w=>date(w.start)+' 〜 '+date(w.end);
@@ -28,8 +29,8 @@ function WeeklyView({btn,icon,room,tile}){
     const {week,available,full,medals,claimed}=info(s);
     const hint=available?`プレゼント ${available}こ！`:week.complete?'金メダルを ゲット！':
       full?`金メダル ${medals}まい`:compact?'今週のごほうび':`限定品 ${claimed} / ${W.ids.length}`;
-    return btn('weekly',`${week.complete?medal:present}<span class="week-summary"><strong>今週のミッション <em>${week.done}/3</em></strong><small>${hint}</small></span>${icon('right',18)}`,
-      'week-entry'+(compact?' is-short':'')+(available?' ready':''));
+    return missionEntry(btn,icon,{action:'weekly',label:'今週',art:week.complete?medal:present,done:week.done,hint,
+      shortHint:available?`${available}こ えらべる！`:week.complete?'金メダル！':'ミッション',style:available?'ready':'',compact});
   }
   function notice(s,t){
     const award=W.notice(t);
@@ -63,38 +64,11 @@ function WeeklyView({btn,icon,room,tile}){
       ${btn('weekHistory',medal+`<span>週のきろく</span> <b>金メダル ${d.medals}まい</b>`+icon('right',17),'week-history-link')}
     </section>`;
   }
-  function preview(s,index,id){
-    const look=G.copy(s.room),parts=id?[id]:W.sets[index].ids;
-    const hidden=parts.flatMap(part=>G.previewGift(look,part));
-    return {look,hidden,parts};
-  }
-  const caption=hidden=>hidden.length?`<p class="week-hidden">${hidden.map(i=>W.items[i]?.name||G.equipment[i]).join('、')}は しまうよ。あとで また出せるよ。</p>`:'';
   function shelf(s,d,index,id){
-    const set=W.sets[index],{look,hidden,parts}=preview(s,index,id);
-    const owned=parts.every(k=>G.owned(s,k));
     const title=d.full?'ぜんぶ そろったよ！':d.available?`${d.available}こ えらべるよ！`:'限定品を おためし';
-    const action=owned?btn('weekUse',icon('check',20)+(id?'これを つかう':'セットで つかう'),'primary',id||'set'):
-      id&&d.available?btn('weekAsk',icon('gift',21)+'これを もらう','primary week-take',id):'';
-    const cards=set.ids.map((k,i)=>{
-      const mine=G.owned(s,k),active=k===id;
-      return btn('weekTry',`<i>${tile(k)}</i><b>${G.equipment[k]}</b><small>${mine?icon('check',15)+'もってる':['服','かみがた','家具'][i]}</small>`,
-        'week-item'+(active?' selected':'')+(mine?' mine':''),k,`aria-pressed="${active}"`);
-    }).join('');
-    const help=id?'今週の もくひょうを １つクリアで もらえるよ。':
-      d.available?'３つの中から １つ えらんでね。':'気になる ものを おして ためそう！';
-    return `<section class="week-shelf week-panel" aria-label="今週の限定品">
-      <div class="week-section-head"><h2>${present}${title}</h2>
-        ${btn('weekCollection',`ぜんぶ ${d.claimed}/${W.ids.length}`+icon('down',15),'week-all','',`aria-label="12セットの一覧。${d.claimed} / ${W.ids.length}点"`)}</div>
-      <div class="week-switch">
-        ${btn('weekMove',icon('back',21),'month-arrow','-1','aria-label="前のセット"')}
-        <div aria-live="polite"><small>${index===d.featured?'今週のおすすめ　':''}${index+1} / ${W.sets.length}</small><h3>${set.title}</h3></div>
-        ${btn('weekMove',icon('right',21),'month-arrow','1','aria-label="次のセット"')}</div>
-      <div class="week-scene">${room(look)}
-        <span>${id?'おためし':'３点セット'}</span></div>
-      <div class="week-items">${cards}</div>
-      <div class="week-action">${id?btn('weekTry','セットで見る','plain tiny','set'):''}${action||`<p>${help}</p>`}</div>
-      ${(action||id)?caption(hidden):''}
-    </section>`;
+    return sets.shelf(s,index,id,{title,art:present,available:d.available,claimed:d.claimed,label:'今週の限定品',
+      subtitle:`${index===d.featured?'今週のおすすめ　':''}${index+1} / ${W.sets.length}`,
+      guide:'今週の もくひょうを １つクリアで もらえるよ。'});
   }
   function page(s,index,id){
     const d=info(s);
@@ -107,14 +81,7 @@ function WeeklyView({btn,icon,room,tile}){
   }
   function collection(s,index){
     const d=info(s);
-    return `<div class="week-library"><p>${d.claimed} / ${W.ids.length}こ あつめたよ。すきな セットを おしてね。</p>
-      <div class="week-grid">${W.sets.map((set,i)=>{
-        const [dress,hairstyle,prop]=set.ids,got=set.ids.filter(k=>G.owned(s,k)).length;
-        const sample=Art.doll({dress,hairstyle,hair:'none'});
-        return btn('weekSelect',`<span class="set-mini"><i>${sample}</i><i>${tile(prop)}</i></span>
-          <b>${set.title}</b><small>${got===3?icon('check',15)+'そろった！':got+' / 3'}${i===d.featured?'　おすすめ':''}</small>`,
-          'set-choice'+(i===index?' selected':'')+(got===3?' collected':''),i,`aria-pressed="${i===index}"`);
-      }).join('')}</div></div>`;
+    return sets.collection(s,index,d.claimed,(set,i)=>({title:set.title,tag:i===d.featured?'おすすめ':''}));
   }
   function history(s){
     const {weeks,medals,earned}=info(s);
@@ -124,18 +91,12 @@ function WeeklyView({btn,icon,room,tile}){
         <small>${w.correct}もん正解 ・ ${w.subjects}教科 ・ ${w.days}日学習</small></div><strong>${w.done}/3</strong>
       </article>`).join(''):'<p>１もん 正解すると ここに のこるよ。</p>'}</div>`;
   }
-  function confirm(s,id){
-    const d=info(s),{hidden}=preview(s,W.items[id].index,id);
-    return `<div class="week-confirm"><i>${tile(id)}</i><h3>${G.equipment[id]}</h3>
-      <p>もらえる数　<b>${d.available}こ → ${d.available-1}こ</b></p>
-      <p>星は へらないよ。</p>${caption(hidden)}
-      <div class="confirm">${btn('close','もどる','plain')+btn('weekClaim',icon('gift',21)+'もらう！','primary',id)}</div></div>`;
-  }
+  const remaining=s=>info(s).available;
+  const confirm=(s,id)=>sets.confirm(s,id,remaining(s));
   function received(s,id,back){
     const d=info(s);
-    return `<div class="week-confirm"><div class="week-scene">${room(s.room)}</div>
-      <h3>${G.equipment[id]}</h3><p>${d.full?'限定品が ぜんぶ そろったよ！':d.available?'あと '+d.available+'こ えらべるよ！':'また もくひょうを クリアしよう！'}</p>
-      <div class="confirm">${btn('weekBack',back,'plain')+btn('close',d.available?'つぎを えらぶ':'今週のミッション','primary')}</div></div>`;
+    return sets.received(s,id,back,d.full?'限定品が ぜんぶ そろったよ！':d.available?'あと '+d.available+'こ えらべるよ！':'また もくひょうを クリアしよう！',
+      d.available?'つぎを えらぶ':'今週のミッション');
   }
   function parent(s){
     const d=info(s),w=d.week;
@@ -144,5 +105,5 @@ function WeeklyView({btn,icon,room,tile}){
       <p>今週の達成 ${w.done} / 3　金メダル 計${d.medals}枚<br>限定品 ${d.claimed} / ${W.ids.length}点　受け取れる数 ${d.available}点</p>
       <p class="fine">月曜から日曜までに10問正解、４教科で各１問以上正解、３日以上学習（１日１問以上正解）の３つが目標です。連続でなくても数えます。達成１つにつき好きな限定品１点を選べます。未受け取り分は翌週以降も有効です。全品を集めた後も、３つ達成した週には金メダルが残ります。</p>`;
   }
-  return {entry,page,notice,info,collection,history,preview,confirm,received,parent};
+  return {entry,page,notice,info,collection,history,preview:sets.preview,remaining,confirm,received,parent};
 }
