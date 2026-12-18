@@ -1,0 +1,405 @@
+(() => {
+  'use strict';
+  const G=Game,{stories,byId,topics}=Curriculum;
+  const {room,tile,icon,sprite}=Art, $=selector=>document.querySelector(selector);
+  const main=$('#app'), modal=$('#overlay'), storageKey='watashi.ato1';
+  const statusLabels={solo:'ひとりで正解',help:'ヒント・解き直し',explain:'解説を確認',skip:'まだ習っていない'};
+  const sub={国語:'kokugo',算数:'sansu',理科:'rika',社会:'shakai'};
+  const item=id=>G.equipment[id];
+  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const story=()=>byId[state.selected];
+  // 漢字の読み取り問題（愛知県・静岡県・庭・太陽）に答えのルビを出さない。
+  const readings={
+    方角:'ほうがく',集まる:'あつまる',鉄:'てつ',板:'いた',注文:'ちゅうもん',記録:'きろく',結果:'けっか',半分:'はんぶん',写真:'しゃしん',
+    作業:'さぎょう',太陽:'たいよう',午前:'ごぜん',午後:'ごご',地面:'じめん',温度:'おんど',電球:'でんきゅう',電池:'でんち',
+    地図:'ちず',工場:'こうじょう',駅:'えき',場所:'ばしょ',位置:'いち',時間:'じかん',部屋:'へや',方向:'ほうこう',材料:'ざいりょう',
+    資源:'しげん',面積:'めんせき',体積:'たいせき',単位:'たんい',直角:'ちょっかく',長方形:'ちょうほうけい',正方形:'せいほうけい',
+    浄水場:'じょうすいじょう',清そう工場:'せいそうこうじょう',水道管:'すいどうかん',地下:'ちか',都道府県:'とどうふけん',
+    札幌市:'さっぽろし',名古屋市:'なごやし',北海道:'ほっかいどう',大阪府:'おおさかふ',青森県:'あおもりけん',沖縄県:'おきなわけん',
+    東京都:'とうきょうと',九州:'きゅうしゅう',南西:'なんせい',災害:'さいがい',防災訓練:'ぼうさいくんれん',危険:'きけん',地域:'ちいき',
+    世代:'せだい',伝とう:'でんとう',演奏:'えんそう',献立:'こんだて',反対:'はんたい',変わる:'かわる',電流:'でんりゅう',気圧:'きあつ',
+    客席:'きゃくせき',登場:'とうじょう',観察:'かんさつ',理由:'りゆう',説明:'せつめい',小数点:'しょうすうてん'
+  };
+  const rubyPattern=new RegExp(Object.keys(readings).sort((a,b)=>b.length-a.length).join('|'),'g');
+  function readText(text){
+    if(!state.reading||task()?.id==='trip0'||task()?.id==='garden0')return text;
+    return text.replace(rubyPattern,w=>`<ruby>${w}<rt>${readings[w]}</rt></ruby>`)
+  }
+  const run=()=>state.runs[state.selected],task=()=>run()?.tasks[run().pos];
+  let state=G.initial(),screen='home',section,activeProp='',undo=[],choice='',drag=null,bookGrade=3,parentTab='record',timer,audio,storageFailed=false;
+  function warn(s){
+    $('#storage-error').textContent=s;$('#storage-error').hidden=false;
+  }
+  function save(){
+    if(storageFailed)return;
+    try{localStorage.setItem(storageKey,JSON.stringify(state));$('#storage-error').hidden=true}
+    catch{warn('このブラウザでは記録を保存できません。「おうちの方」で記録を書き出せます。')}
+  }
+  try{
+    const raw=localStorage.getItem(storageKey);
+    if(raw)state=G.restore(raw);
+  }catch{storageFailed=true;warn('前の記録を読みこめませんでした。今の記録は「おうちの方」で書き出せます。')}
+  function sound(type='tap'){
+    if(!state.sound)return;
+    try{
+      audio??=new AudioContext();
+      if(audio.state==='suspended')audio.resume();
+      const notes={tap:[665],correct:[523,659,784],prize:[523,659,784,1047],wear:[780,1040]}[type];
+      notes.forEach((f,i)=>{
+        const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.095*i;
+        o.frequency.value=f;g.gain.setValueAtTime(.001,t);
+        g.gain.exponentialRampToValueAtTime(.065,t+.012);
+        g.gain.exponentialRampToValueAtTime(.001,t+.21);
+        o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.24);
+      });
+    }catch{}
+  }
+  function say(s){
+    clearTimeout(timer);const el=$('#message');el.textContent=s;el.classList.add('show');
+    timer=setTimeout(()=>el.classList.remove('show'),2350)
+  }
+  function burst(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    for(let i=0;i<22;i++){
+      const p=document.createElement('i');p.className='confetti';
+      p.style.cssText=`left:${Math.random()*95}vw;animation-delay:${Math.random()*.27}s;background:${['#e98d9c','#ffca52','#80cbb2','#ae83de'][i%4]}`;
+      document.body.append(p);setTimeout(()=>p.remove(),2000);
+    }
+  }
+  function btn(act,label,cls='',arg='',extra=''){
+    return `<button type="button" class="${cls}" data-do="${act}" ${arg!==''?`data-id="${esc(arg)}"`:''} ${extra}>${label}</button>`
+  }
+  function top(){
+    const home=screen==='home';
+    return `<header class="header">
+      ${home?`<h1 class="brand">${Art.logo}わたしのアトリエ</h1>`:btn('home',icon('home')+'へやにもどる','back plain')}
+      <div class="header-right">
+        ${screen==='learn'?btn('reading','ふりがな','plain reading','',`aria-pressed="${state.reading}"`):''}
+        ${home?btn('album',icon('gift',23)+`<b>${state.gifts.length}</b><small> / ${Object.keys(G.rewards).length}</small>`,'plain count','','aria-label="プレゼントずかん"'):''}
+        ${btn('audio',icon(state.sound?'sound':'mute',21),'round plain','',`aria-label="音を${state.sound?'消す':'出す'}" aria-pressed="${state.sound}"`)}
+        ${home?btn('parent',icon('parent',21)+'<span>おうちの方</span>','plain adults','','aria-label="おうちの方"'):''}
+      </div></header>`
+  }
+  function homeView(){
+    const entry=run(),s=story(), who=entry?entry.pos===4?'プレゼントを えらぶ':'つづきから':'お話を はじめる';
+    return `<div class="frame home-scene">${room(state.room,false,'',true)}
+        ${btn('book',icon('book',20)+s.grade+'年生・お話をえらぶ'+icon('down',15),'story-switch plain')}
+      </div>
+      <nav class="actions" aria-label="メニュー">
+        ${btn('start',sprite('letter')+`<span class="cta-copy"><small>${s.title}　${entry?entry.pos===4?'４もん おわり':(entry.pos+1)+' / 4':'４もん'}</small><b>${who}</b></span>`+icon('right',28),'primary adventure')}
+        ${btn('dress',sprite('dressIcon')+'<b>きせかえ</b>','wardrobe')}
+        ${btn('decorate',sprite('sofa')+'<b>もようがえ</b>','decorate')}
+      </nav>`
+  }
+  function show(view,reset=true){
+    if(modal.open)modal.close();
+    screen=view;drag=null;
+    document.body.dataset.view=view;
+    const body={home:homeView,learn:quiz,reward:rewardView,edit:editView,done:finished}[view]();
+    main.innerHTML=`<div class="shell">${top()}${body}</div>`;
+    if(reset)window.scrollTo({top:0,behavior:'instant'});
+  }
+  function dialog(title,body,cls='',show=true){
+    modal.className=cls;
+    modal.innerHTML=`<div class="dlg-top"><h2 id="modal-title">${title}</h2>${btn('close',icon('close'),'round plain','','aria-label="とじる"')}</div><div class="dlg-body">${body}</div>`;
+    if(show&&!modal.open)modal.showModal();
+    modal.scrollTop=0;
+  }
+  function chapterBook(){
+    dialog(icon('book',26)+'お話をえらぶ',`<div class="tabs">${[3,4].map(g=>btn('grade',g+'年生',g===bookGrade?'on':'',g)).join('')}</div>
+      <div class="chapters">${stories.filter(s=>s.grade===bookGrade).map((s,i)=>{
+        const r=state.runs[s.id],done=state.completed[s.id],selected=s.id===state.selected;
+        const status=r?r.pos===4?'プレゼントをえらぼう':`${r.pos+1}もん目から`:done?'クリア！ もう一度あそぶ':'４教科・４もん';
+        return btn('read',`<span class="chap-num">${done?icon('check',19):i+1}</span><span class="chap-copy"><b>${s.title}</b><small>${status}</small></span><span class="pair">${s.prizes.map(id=>`<i class="${G.owned(state,id)?'owned':''}">${tile(id)}</i>`).join('')}</span>${icon('right',18)}`,'chapter '+(selected?'selected':''),s.id)
+      }).join('')}</div><p class="fine">もう一度 あそぶと、もう１つの プレゼントも えらべるよ。</p>`,'book');
+  }
+  function album(){
+    dialog(icon('gift',27)+'プレゼントずかん',`<p class="summary">あつめた 数　<b>${state.gifts.length} / ${Object.keys(G.rewards).length}</b></p><div class="collection">${stories.map(s=>btn('read',`<span class="pair">${s.prizes.map(id=>`<i class="${G.owned(state,id)?'owned':''}">${tile(id)}</i>`).join('')}</span><small>${s.grade}年生</small><b>${s.title}</b>`,'album-item',s.id)).join('')}</div><p class="fine">お話を えらんで あそぼう。チェックは もっている しるしだよ。</p>`,'book')
+  }
+  function start(id=state.selected){
+    const r=G.begin(state,id);
+    if(r.missing){
+      state.selected=id;save();show('home');
+      dialog('おうちの方と かくにん',`<p>${r.missing}で 出せる もんだいが ありません。おうちの方に「学習の設定」を 見てもらおう。</p>${btn('settings','学習の設定','primary')}`);return;
+    }
+    save();if(r.pos===4)return prizes();
+    show('learn')
+  }
+  function quiz(){
+    const r=run(),t=task(),q=G.question(t),topic=topics[t.id],subject=topic.subject,final=!!t.status;
+    const note=q.note?`<div class="note ${q.art==='letter'?'paper':''}">${q.art==='letter'?sprite('letter'):''}<span>${readText(q.note).replaceAll('\n','<br>')}</span></div>`:'';
+    const banner=t.recap?'前のお話の ふくしゅう':t.review?'もうひとつの もんだい':topic.story.id!==state.selected?topic.story.title:'';
+    const helper=final?'':`<div class="helpers">${btn('hint',icon('hint')+(t.hintOpen?'ヒントを とじる':'ヒント'),'hint-btn')}${btn('skip','まだ ならっていない','subtle')+btn('explain','答えをみる','subtle')}</div>`;
+    return `<section class="lesson ${sub[subject]}">
+      <div class="lesson-top"><div class="lesson-title"><b>${story().title}</b><span>${r.pos+1} / 4 もん</span></div>
+      <ol class="steps">${r.tasks.map((x,i)=>`<li class="${sub[topics[x.id].subject]} ${i===r.pos?'now':i<r.pos?'past':''}" ${i===r.pos?'aria-current="step"':''}>${i<r.pos?icon('check',17):''}${topics[x.id].subject}</li>`).join('')}</ol></div>
+      <article class="sheet">
+        ${banner?`<div class="review">${banner}</div>`:''}
+        ${note}<h2>${readText(q.title)}</h2>
+        ${Figures.visual(t)}
+        ${final?feedback(t,q):`${t.miss?`<p class="again" role="status">「${esc(t.miss)}」だったね。もう一度 考えてみよう。</p>`:''}
+        ${t.hintOpen?`<p class="hint" role="status">${icon('hint')}${readText(q.hint)}</p>`:''}
+        ${q.choices?`<div class="options ${q.choices.some(v=>v.length>12)?'long':''}">${q.choices.map((v,i)=>btn('answer',Figures.choice(t,i)+`<span>${readText(v)}</span>`,'option',i,`aria-label="${esc(v)}"`)).join('')}</div>`:keypad(t,q)}`}
+        ${helper}
+      </article>
+    </section>`;
+  }
+  function keypad(t,q){
+    const dec=q.answer.includes('.');
+    return `<div class="numbers">
+      <div class="num-answer"><output aria-label="入力した数" aria-live="polite">${t.value||'？'}</output><b>${q.unit}</b>${btn('digit',icon('delete'),'erase','erase','aria-label="１文字けす"')}</div>
+      <div class="keypad">${['1','2','3','4','5','6','7','8','9','0',...(dec?['.']:[])].map(ch=>btn('digit',ch,'key',ch)).join('')}</div>
+      ${btn('check','こたえる'+icon('arrow'),'primary check','',G.validInput(t)?'':'disabled')}</div>`
+  }
+  function feedback(t,q){
+    const label=t.status==='skip'?'こんな 考え方だよ':t.status==='explain'?'答えを 見てみよう':t.status==='help'?'できたね！':'せいかい！';
+    return `<section role="status" class="feedback ${['solo','help'].includes(t.status)?'yay':''}"><h3>${icon(t.status==='skip'||t.status==='explain'?'book':'star',27)}${label}</h3>
+     <b>${readText(q.answer)}${q.unit||''}</b><p>${readText(q.why)}</p>
+     ${t.status==='skip'?'<small>このもんだいは しばらく お休みにするね。</small>':''}
+     </section>${btn('next',(run().pos===3?'プレゼントへ':'つぎへ')+icon('arrow'),'primary next')}`;
+  }
+  function submit(action){
+    const t=task();
+    if(!t||t.status)return;
+    const result=G.respond(state,t,action);
+    if(result==='empty')return;
+    if(result==='again')t.hintOpen=true,t.hint=true;
+    if(result==='solo'||result==='help')sound('correct');
+    save();show('learn',false);
+    requestAnimationFrame(()=>{
+      const focus=$('.next')||$('.again');
+      if(focus&&focus.getBoundingClientRect().bottom>innerHeight-15)focus.scrollIntoView({block:'nearest'});
+    });
+  }
+  function digit(value){
+    const t=task();if(!t||t.status||G.question(t).choices)return;
+    if(value==='erase')t.value=t.value.slice(0,-1);
+    else if(value==='.'&&G.question(t).answer.includes('.')&&!t.value.includes('.'))t.value=(t.value||'0')+'.';
+    else if(/^\d$/.test(value)&&t.value.length<5)t.value=(t.value==='0'?'':t.value)+value;
+    $('.num-answer output').textContent=t.value||'？';$('.check').disabled=!G.validInput(t);
+    save();
+  }
+  function advance(){
+    if(!task()?.status)return;
+    const r=run();r.pos++;save();
+    if(r.pos===4)return prizes();
+    show('learn')
+  }
+  function prizes(){
+    choice=story().prizes.find(id=>!G.owned(state,id))||story().prizes[0];show('reward');burst();sound('prize')
+  }
+  function rewardView(){
+    const all=story().prizes.every(id=>G.owned(state,id));
+    const look=G.copy(state.room);
+    const hidden=G.previewGift(look,choice);
+    return `<div class="reward"><div class="reward-title"><h1>${all?'４もん おつかれさま！':'プレゼントを えらぼう！'}</h1><p>${all?'２つとも もっているよ。きょうは どっちを つかう？':'４もん おしまい！　えらんだ １つが もらえるよ。'}</p></div>
+      <div class="frame">${room(look)}</div>
+      ${hidden.length?`<p class="put-away">${hidden.map(item).join('、')}は しまうよ。「もようがえ」で また 出せるよ。</p>`:''}
+      <div class="reward-actions">${story().prizes.map(id=>btn('preview',`<i>${tile(id)}</i><span>${item(id)}${G.owned(state,id)?'<small>もっているよ</small>':''}</span>${choice===id?icon('check'):''}`,'prize '+(choice===id?'selected':''),id,`aria-pressed="${choice===id}" ${!all&&G.owned(state,id)?'disabled':''}`)).join('')}
+        ${btn('claim',(all?'これにする':'これを もらう')+icon('gift'),'primary next')}</div></div>`
+  }
+  function finished(){
+    return `<div class="done"><h1>${item(choice)}を つかったよ！</h1>
+    <div class="frame">${room(state.room)}</div><div class="done-bar">${btn('home',icon('home')+'おへやへ','primary next')+btn('book',icon('book')+'ほかのお話','plain next')}</div></div>`
+  }
+  const sections={dress:'おようふく',hair:'かみかざり',furniture:'家具',theme:'おへや',mat:'マット',decoration:'まど'};
+  const dressing=()=>['dress','hair'].includes(section);
+  function editor(key){
+    section=key;activeProp='';undo=[];show('edit')
+  }
+  function editView(){
+    const r=state.room,isDress=dressing();
+    const items={dress:G.outfits,hair:G.hair,furniture:Object.keys(G.pieces),theme:G.themes,mat:G.mats,decoration:['none','garland']}[section];
+    const selected=id=>section==='furniture'?activeProp===id:section==='decoration'?(id==='garland')===r.decoration:r[section]===id;
+    const tabs=(isDress?['dress','hair']:['furniture','theme','mat','decoration']).map(k=>btn('section',sections[k],section===k?'on':'',k)).join('');
+    const cards=[...items].sort((a,b)=>Number(G.owned(state,b))-Number(G.owned(state,a))).map(id=>{
+      const locked=!G.owned(state,id),on=selected(id), placed=section==='furniture'&&r.furniture[id];
+      return btn('equip',`<i>${tile(id)}</i><b>${item(id)}</b>${locked?icon('lock',16):placed||on?icon('check',16):''}`,`item ${on?'selected':''} ${locked?'locked':''}`,id,`aria-pressed="${on}" aria-label="${item(id)}${locked?'・まだもっていない':placed?'・おいてある':''}"`);
+    }).join('');
+    return `<div class="editor ${isDress?'dress-up':'room-edit'}">
+      <div class="edit-main">
+      <div class="frame">${room(r,section==='furniture',activeProp)}</div>
+      <div class="toolrow">${btn('undo',icon('undo',18)+'もどす','plain tiny','',undo.length?'':'disabled')}
+        ${section==='furniture'&&activeProp?btn('remove',icon('trash',18)+'しまう','plain tiny'):''}
+        ${section==='furniture'?btn('rotate','ならべかえ','plain tiny'):''}
+        ${btn('home',icon('check',21)+'できた','primary save-look')}</div>
+      </div>
+      <section class="closet">
+        <h1>${isDress?'きせかえ':'もようがえ'}</h1>
+        <div class="tabs">${tabs}</div>
+        <p class="advice" aria-live="polite">${section==='furniture'?(activeProp?`「${item(activeProp)}」を うごかそう。おきたい ところを おしてもいいよ。`:'すきな 家具を えらんで、指で うごかそう。'):isDress?'すきなものを おして、ためしてみよう。':section==='theme'?'どんな おへやに する？':'すきな かざりを えらんでね。'}</p>
+        <div class="inventory">${cards}</div>
+      </section>
+    </div>`
+  }
+  function redrawEditor(){
+    const current=$('.inventory')?.scrollTop||0,focus=document.activeElement?.dataset?.id;
+    show('edit',false);$('.inventory').scrollTop=current;
+    if(focus)Array.from(document.querySelectorAll('.item')).find(e=>e.dataset.id===focus)?.focus({preventScroll:true});
+  }
+  function record(previous){
+    if(JSON.stringify(previous)!==JSON.stringify(state.room)){
+      undo.push(previous);if(undo.length>40)undo.shift();save()
+    }
+  }
+  function choose(id){
+    if(!G.owned(state,id)){
+      const s=byId[G.rewards[id]];
+      dialog('プレゼント',`<div class="locked-info"><i>${tile(id)}</i><h3>${item(id)}</h3><p>${s.grade}年生の「${s.title}」を おわると えらべるよ。</p>${btn('read',s.title+'へ'+icon('arrow'),'primary',s.id)}</div>`);return;
+    }
+    const before=G.copy(state.room);
+    if(section==='decoration')state.room.decoration=id!=='none';
+    else G.equip(state.room,id,section);
+    if(section==='furniture')activeProp=id;
+    record(before);redrawEditor();sound('wear')
+  }
+  function position(id,x,y){
+    const w=G.pieces[id][2];
+    const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v*10)/10));
+    return [clamp(x,1+w/2,99-w/2),clamp(y,Math.max(71,2*w/Art.ratio(id)+1),99)];
+  }
+  function arrange(){
+    const before=G.copy(state.room),f=state.room.furniture;
+    // 主役のいる中央左を避け、左右を入れ替えても小物が見えるように並べる。
+    const alt={table:[15,90],piano:[15,90],chair:[91,83],chair2:[91,83],tree:[91,83],
+      bear:[73,90],cat:[73,90],bunny:[73,90],lamp:[56,80],pot:[56,80],books:[89,99],globe:[89,99]};
+    const reverse=!Object.keys(f).every(id=>f[id][0]===alt[id][0]&&f[id][1]===alt[id][1]);
+    for(const id in f){
+      const [x,y]=reverse?alt[id]:G.pieces[id];
+      f[id]=position(id,x,y);
+    }
+    activeProp='';record(before);redrawEditor()
+  }
+  function moveStart(e){
+    if(screen!=='edit'||section!=='furniture'||e.button!==0||drag||!e.isPrimary)return;
+    const node=e.target.closest('[data-prop]'),stage=e.target.closest('.scene');
+    if(!stage||(!node&&!activeProp))return;
+    const id=node?.dataset.prop||activeProp,bounds=stage.getBoundingClientRect();
+    const [x,y]=state.room.furniture[id];
+    drag={id,bounds,pointer:e.pointerId,refX:e.clientX,refY:e.clientY,x,y,tap:!node,before:G.copy(state.room),
+      node:node||stage.querySelector('[data-prop="'+id+'"]')};
+    activeProp=id;stage.setPointerCapture(e.pointerId);drag.node.classList.add('picked','moving');
+    e.preventDefault()
+  }
+  function movePointer(e){
+    if(!drag||drag.pointer!==e.pointerId)return;
+    const {id,bounds,tap}=drag;
+    const x=tap?100*(e.clientX-bounds.left)/bounds.width:drag.x+100*(e.clientX-drag.refX)/bounds.width;
+    const y=tap?100*(e.clientY-bounds.top)/bounds.height+G.pieces[id][2]/Art.ratio(id):drag.y+100*(e.clientY-drag.refY)/bounds.height;
+    state.room.furniture[id]=position(id,x,y);
+    drag.node.style.cssText=Art.style(id,...state.room.furniture[id]);
+  }
+  function moveEnd(e){
+    if(!drag||drag.pointer!==e.pointerId)return;
+    if(e.type==='pointercancel')state.room=drag.before;
+    else{movePointer(e);record(drag.before)}
+    drag=null;redrawEditor();
+  }
+  main.addEventListener('pointerdown',moveStart);
+  main.addEventListener('pointermove',movePointer);
+  main.addEventListener('pointerup',moveEnd);
+  main.addEventListener('pointercancel',moveEnd);
+  function parentPage(tab=parentTab){
+    parentTab=tab;
+    const tabs=`<div class="tabs">${[['record','学習記録'],['settings','学習の設定'],['data','保存と移行']].map(([key,name])=>btn('parentTab',name,key===tab?'on':'',key)).join('')}</div>`;
+    let body='';
+    if(tab==='record'){
+      const count=Object.values(state.completed).reduce((n,m)=>n+m,0);
+      const stats=Object.values(state.stats);
+      const sums=[['お話クリア',count+'回'],['取り組んだ問題',stats.reduce((n,t)=>n+t.count,0)+'問'],['復習候補',stats.filter(t=>t.due).length+'問']];
+      const rec=state.log.find(x=>x.status==='solo'&&['help','explain'].includes(x.previous));
+      const latest=state.log.find(x=>x.status!=='skip');
+      const line=rec?`「${topics[rec.id].skill}」で、前は助けを借りた問題が、今度はひとりで解けました。`:latest?`最近取り組んだ単元は「${topics[latest.id].skill}」です。`:'最初のお話のあと、ここに記録が残ります。';
+      const tip=latest?topics[latest.id][latest.review?'review':'base'].hint:'好きな服を選んで、どこがお気に入りか聞いてみてください。';
+      body=`<div class="stats">${sums.map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join('')}</div><p>${line}</p><div class="tip"><b>声かけのヒント</b><br>${tip}</div>
+        <h3>最近の記録</h3>${state.log.length?state.log.slice(0,20).map(x=>`<div class="history"><small>${x.day.slice(5).replace('-','/')}</small><b class="${sub[topics[x.id].subject]}">${topics[x.id].subject}</b><span>${topics[x.id].skill}${x.review?'（類題）':''}</span><small>${statusLabels[x.status]}</small></div>`).join(''):'<p>まだ記録がありません。</p>'}
+        <p class="fine">解き直した問題やヒントを見た問題から、翌日以降の新しいお話に１問ずつ復習を入れます。「まだ習っていない」は正誤の記録から除きます。</p>`;
+    }else if(tab==='settings'){
+      body=`<h3>教科ごとの出題範囲</h3><p>通常は選んだお話の学年から出題します。学年を指定すると、その教科だけ差し替えます。</p>
+        ${G.subjectNames.map(k=>`<label class="option-line">${k}<select data-track="${k}">${[0,3,4].map(g=>`<option value="${g}" ${(state.tracks[k]||0)===g?'selected':''}>${g?g+'年生':'お話に合わせる'}</option>`).join('')}</select></label>`).join('')}
+        <h3>出題する単元</h3><p>まだ習っていない単元はチェックを外してください。変更は新しく始めるお話から反映されます。</p>
+        ${[3,4].map(g=>`<details ${state.later.some(x=>topics[x].story.grade===g)?'open':''}><summary>${g}年生の単元</summary>${G.subjectNames.map(k=>`<p><b>${k}</b></p>${Object.values(topics).filter(t=>t.story.grade===g&&t.subject===k).map(t=>`<label class="topic"><input type="checkbox" data-topic="${t.id}" ${state.later.includes(t.id)?'':'checked'}>${t.skill}</label>`).join('')}`).join('')}</details>`).join('')}`;
+    }else{
+      body=`<h3>記録を持ち運ぶ</h3>
+       <p>服・家具・お話の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。アプリから学習記録を送信することはありません。</p>
+       <p>公開ページとダウンロード版は別々に記録されます。別の端末へ移る前やブラウザのデータを消す前に、記録を書き出してください。</p>
+       ${btn('export',icon('save')+'記録を書き出す','primary data-btn')}
+       <h3>別の記録を使う</h3><p>書き出した JSON ファイルを選んでください。読み込む前に確認できます。</p>
+       <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>`;
+    }
+    dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
+  }
+  function download(){
+    const uri=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=uri;a.download='アトリエの記録-'+G.day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(uri),30000);
+  }
+  modal.addEventListener('change',async e=>{
+    const {track,topic}=e.target.dataset;
+    if(track){state.tracks[track]=Number(e.target.value);save()}
+    if(topic){
+      state.later=state.later.filter(id=>id!==topic);
+      if(!e.target.checked){state.later.push(topic);if(state.stats[topic])state.stats[topic].due=''}
+      save();
+    }
+    if(e.target.id==='take-in'&&e.target.files.length){
+      const file=e.target.files[0];
+      try{
+        if(file.size>1500000)throw Error();
+        const replacement=G.restore(await file.text());
+        if(confirm('今の記録を選んだファイルの記録に置き換えますか？')){
+          state=replacement;storageFailed=false;save();show('home');say('記録を読みこみました')
+        }
+      }catch{if($('.import-msg'))$('.import-msg').textContent='アトリエの記録ファイルを読み込めませんでした。今の記録はそのままです。'}
+      e.target.value='';
+    }
+  });
+  const actions={
+    close:()=>modal.close(),home:()=>show('home'),
+    audio:()=>{state.sound=!state.sound;save();sound();$('.header').outerHTML=top();say(state.sound?'音を 出すよ':'音を 消したよ')},
+    book:()=>{bookGrade=story().grade;chapterBook()},grade:id=>{bookGrade=+id;chapterBook()},album,
+    start:()=>start(),read:id=>start(id),
+    reading:()=>{state.reading=!state.reading;save();show('learn',false)},
+    answer:id=>{if(task()?.status)return;task().value=G.question(task()).choices[+id]; submit('check')},
+    digit,check:()=>submit('check'),next:advance,
+    pack:()=>{const t=task(),n=Math.ceil(Number(G.question(t).art.slice(7))/5);t.packed=(t.packed+1)%(n+1);save();show('learn',false)},
+    hint:()=>{const t=task();t.hintOpen=!t.hintOpen;t.hint=true;save();show('learn',false)},
+    skip:()=>dialog('まだ ならっていない？',`<p>答えを 見て、つぎに すすめるよ。おうちの方が せっていするまで、この もんだいは お休みだよ。</p><div class="confirm">${btn('close','もどる','plain')+btn('skipOk','答えをみて すすむ','primary')}</div>`),
+    skipOk:()=>submit('skip'),explain:()=>submit('explain'),
+    preview:id=>{choice=id;show('reward',false);sound('wear')},
+    claim:()=>{if(G.claim(state,choice)){save();show('done');sound('prize');burst()}},
+    dress:()=>editor('dress'),decorate:()=>editor('furniture'),
+    section:id=>{section=id;activeProp='';show('edit',false)},
+    equip:choose,rotate:arrange,
+    undo:()=>{if(!undo.length)return;state.room=undo.pop();activeProp='';save();redrawEditor()},
+    remove:()=>{const old=G.copy(state.room);delete state.room.furniture[activeProp];activeProp='';record(old);redrawEditor()},
+    parent:()=>parentPage('record'),parentTab:parentPage,settings:()=>parentPage('settings'),export:download
+  };
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-do]');
+    if(!b||b.disabled||drag)return;
+    if(!['equip','preview','audio','answer','check','claim'].includes(b.dataset.do))sound();
+    actions[b.dataset.do]?.(b.dataset.id);
+  });
+  modal.addEventListener('click',e=>{
+    if(e.target!==modal)return;
+    const b=modal.getBoundingClientRect();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close();
+  });
+  document.addEventListener('keydown',e=>{
+    if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='Escape'&&screen!=='home'){show('home');return}
+    if(screen==='learn'&&!task()?.status&&!G.question(task()).choices){
+      if(/^[0-9.]$/.test(e.key)){e.preventDefault();digit(e.key)}
+      if(e.key==='Backspace'){e.preventDefault();digit('erase')}
+      if(e.key==='Enter'&&(!e.target.closest('button')||e.target.matches('.key,.check'))){e.preventDefault();submit('check')}
+    }
+    const prop=e.target.closest('[data-prop]')?.dataset.prop;
+    if(screen==='edit'&&prop&&/^Arrow/.test(e.key)){
+      e.preventDefault();
+      const old=G.copy(state.room),[x,y]=old.furniture[prop];
+      state.room.furniture[prop]=position(prop,x+(e.key==='ArrowLeft'?-2:e.key==='ArrowRight'?2:0),y+(e.key==='ArrowUp'?-2:e.key==='ArrowDown'?2:0));
+      activeProp=prop;record(old);redrawEditor();$('[data-prop="'+prop+'"]').focus({preventScroll:true})
+    }
+  });
+  show('home');
+})();

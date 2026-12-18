@@ -1,0 +1,177 @@
+// 保存するのは持ち物・配置と問題の進み具合だけ。問題本文や画像は保存しない。
+const Game = (() => {
+  const {topics,stories,byId}=Curriculum;
+  const subjectNames=['国語','算数','理科','社会'];
+  const equipment={
+    violet:'すみれの服',mint:'ミントの服',berry:'いちごの服',sky:'星空のドレス',
+    sunny:'ひまわりの服',sailor:'マリンの服',forest:'森のドレス',snow:'雪のドレス',
+    star:'星のピン',pink:'ももリボン',daisy:'白いお花',bow:'すみれリボン',hat:'花のぼうし',tiara:'ティアラ',
+    beret:'ベレーぼう',butterfly:'ちょうのピン',snowpin:'雪のピン',cherries:'さくらんぼ',
+    table:'おやつの机',chair:'木のいす',bear:'くまさん',tree:'みかんの木',lamp:'月のランプ',books:'本と小ばこ',
+    cat:'おひるねねこ',pot:'すみれのはち',chair2:'ハートのいす',piano:'ピアノ',bunny:'うさぎさん',globe:'スノードーム',
+    garland:'星のかざり',lilac:'すみれマット',peach:'ももマット',leaf:'わかばマット',none:'はずす',
+    room:'ひだまり',garden:'春のにわ',night:'星の夜'
+  };
+  // x は中心、y は足もと、幅は背景の横幅に対する百分率。
+  const pieces={
+    table:[69,93,27],chair:[88.7,84,16],cat:[14,94,15],books:[52,96,10.2],
+    pot:[53,75,10.5],tree:[90,87,17],bear:[12,91,12],lamp:[52,76,13.5],
+    chair2:[89,86,18],piano:[69,89,23],bunny:[13,94,11],globe:[52,96,10]
+  };
+  const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow'];
+  const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries'];
+  const mats=['lilac','peach','leaf','none'];
+  const themes=['room','garden','night'];
+  const rewards=Object.fromEntries(stories.flatMap(s=>s.prizes.map(p=>[p,s.id])));
+  const owned=(s,id)=>!rewards[id]||s.gifts.includes(id);
+  const kind=id=>outfits.includes(id)?'dress':hair.includes(id)?'hair':id==='garland'?'decoration':mats.includes(id)?'mat':'furniture';
+  const copy=data=>JSON.parse(JSON.stringify(data));
+  function day(now=new Date()){
+    return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  }
+  const startRoom=()=>({dress:'violet',hair:'pink',mat:'lilac',theme:'room',decoration:false,
+    furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
+  function initial(){
+    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[]};
+  }
+  function rowsAllowed(s,story,sub){
+    const gr=s.tracks[sub]||story.grade;
+    return Object.values(topics).filter(t=>t.story.grade===gr&&t.subject===sub&&!s.later.includes(t.id));
+  }
+  function plan(s,storyId,today=day()){
+    const story=byId[storyId];
+    const menus=story.pairs.map(t=>rowsAllowed(s,story,t.subject));
+    const missing=menus.findIndex(m=>!m.length);
+    if(missing>=0) return {missing:story.pairs[missing].subject};
+    const priority=t=>s.stats[t.id]?.due||'';
+    const review=menus.flat().filter(t=>priority(t)&&priority(t)<today&&s.stats[t.id].last<today)
+      .sort((a,b)=>priority(a).localeCompare(priority(b)))[0];
+    const tasks=menus.map(menu=>{
+      const recap=review&&review.subject===menu[0].subject;
+      const current=menu.find(t=>t.story.id===story.id);
+      const t=recap?review:current||menu.sort((a,b)=>(s.stats[a.id]?.count||0)-(s.stats[b.id]?.count||0))[0];
+      return {id:t.id,review:!!recap||!!((s.stats[t.id]?.count||0)%2),recap:!!recap,
+        tries:0,hint:false,status:'',value:'',packed:0};
+    });
+    return {pos:0,tasks};
+  }
+  function begin(s,id,today=day()){
+    s.selected=id;
+    if(!s.runs[id]){
+      const run=plan(s,id,today);
+      if(run.missing)return run;
+      s.runs[id]=run;
+    }
+    return s.runs[id];
+  }
+  const question=task=>topics[task.id][task.review?'review':'base'];
+  const validInput=(task,value=task.value)=>{
+    const item=question(task);
+    return item.choices?item.choices.includes(value):/^\d{1,5}(?:\.\d{1,3})?$/.test(value);
+  };
+  function respond(s,task,action='check',today=day()){
+    if(task.status)return task.status;
+    const item=question(task);
+    if(action==='check'){
+      if(!validInput(task))return 'empty';
+      const correct=item.choices?task.value===item.answer:Number(task.value)===Number(item.answer);
+      if(!correct){
+        task.tries++; task.miss=task.value; task.value='';
+        return 'again';
+      }
+    }
+    task.status=action==='skip'?'skip':action==='explain'?'explain':task.hint||task.tries?'help':'solo';
+    delete task.miss;
+    const id=task.id;
+    const old=s.stats[id]||{count:0,solo:0,due:''};
+    if(task.status==='skip'){
+      if(!s.later.includes(id))s.later.push(id);
+      if(s.stats[id])s.stats[id].due='';
+    }else{
+      const solo=task.status==='solo';
+      s.stats[id]={count:old.count+1,solo:old.solo+Number(solo),due:solo?'':old.due||today,last:today,status:task.status};
+    }
+    s.log.unshift({id,day:today,status:task.status,review:task.review,previous:old.status||''});
+    s.log=s.log.slice(0,120);
+    return task.status;
+  }
+  function equip(room,id,slot=kind(id)){
+    if(slot==='decoration') room.decoration=true;
+    else if(slot==='furniture')room.furniture[id]??=pieces[id].slice(0,2);
+    else room[slot]=id;
+  }
+  // ごほうびを置く場合だけ、同じ位置で隠れてしまう家具を持ち物に戻す。
+  // 手動で飾るときは重ねて置くこともできる。
+  function previewGift(room,id){
+    const hidden=[];
+    if(pieces[id]&&!room.furniture[id]){
+      const [x,y,w]=pieces[id];
+      for(const [key,[u,v]] of Object.entries(room.furniture)){
+        if(Math.abs(u-x)<(pieces[key][2]+w)*.32&&Math.abs(v-y)<17){
+          delete room.furniture[key];hidden.push(key);
+        }
+      }
+    }
+    equip(room,id);
+    return hidden;
+  }
+  function claim(s,id){
+    const story=byId[s.selected],run=s.runs[s.selected];
+    if(!run||run.pos!==4||run.tasks.some(t=>!t.status))return false;
+    if(!story.prizes.includes(id)||(!owned(s,story.prizes[0])||!owned(s,story.prizes[1]))&&owned(s,id))return false;
+    previewGift(s.room,id);
+    if(!owned(s,id))s.gifts.push(id);
+    s.completed[story.id]=(s.completed[story.id]||0)+1;
+    delete s.runs[story.id];
+    const same=stories.filter(t=>t.grade===story.grade);
+    const i=same.indexOf(story);
+    const queue=[...same.slice(i+1),...same.slice(0,i+1)];
+    s.selected=(queue.find(t=>s.runs[t.id])||queue.find(t=>!s.completed[t.id])||queue.find(t=>t.prizes.some(x=>!owned(s,x)))||queue[0]).id;
+    return true;
+  }
+  // 端末間で記録を持ち運ぶときは、既知の値だけを取り出す。
+  function restore(raw){
+    const d=JSON.parse(raw), s=initial();
+    const ensure=value=>{if(!value)throw Error('記録の形式が合いません')};
+    const has=(map,key)=>typeof key==='string'&&Object.hasOwn(map,key);
+    const count=n=>Number.isSafeInteger(n)&&n>=0&&n<1e7;
+    const date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v);
+    const status=v=>['solo','help','explain','skip'].includes(v);
+    ensure(d?.version===1&&has(byId,d.selected)&&Array.isArray(d.gifts)&&Array.isArray(d.later));
+    s.selected=d.selected;s.sound=!!d.sound;s.reading=d.reading!==false;
+    s.gifts=[...new Set(d.gifts.filter(x=>has(rewards,x)))];
+    s.later=[...new Set(d.later.filter(x=>has(topics,x)))];
+    for(const k of subjectNames)if([3,4].includes(d.tracks?.[k]))s.tracks[k]=d.tracks[k];
+    const r=d.room;
+    ensure(outfits.includes(r.dress)&&hair.includes(r.hair)&&mats.includes(r.mat)&&owned(s,r.dress)&&owned(s,r.hair));
+    s.room={dress:r.dress,hair:r.hair,mat:r.mat,theme:themes.includes(r.theme)?r.theme:'room',decoration:!!r.decoration&&owned(s,'garland'),furniture:{}};
+    for(const [id,p] of Object.entries(r.furniture)){
+      if(has(pieces,id)&&owned(s,id)&&Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100))s.room.furniture[id]=p;
+    }
+    for(const [id,t] of Object.entries(d.stats)){
+      ensure(has(topics,id)&&count(t.count)&&count(t.solo)&&date(t.last)&&(!t.due||date(t.due))&&status(t.status));
+      s.stats[id]={count:t.count,solo:t.solo,last:t.last,due:t.due||'',status:t.status};
+    }
+    for(const [id,n] of Object.entries(d.completed)){ensure(has(byId,id)&&count(n));s.completed[id]=n}
+    for(const [id,run] of Object.entries(d.runs)){
+      ensure(has(byId,id)&&count(run.pos)&&run.pos<=4&&Array.isArray(run.tasks)&&run.tasks.length===4);
+      const tasks=run.tasks.map((t,i)=>{
+        ensure(has(topics,t.id)&&topics[t.id].subject===byId[id].pairs[i].subject&&count(t.tries));
+        ensure(t.status===''||status(t.status));
+        ensure((i>=run.pos||!!t.status)&&(i<=run.pos||!t.status));
+        const x={id:t.id,status:t.status,tries:t.tries,review:!!t.review,recap:!!t.recap,hint:!!t.hint,packed:count(t.packed)?Math.min(t.packed,4):0,value:''};
+        if(typeof t.value==='string'&&(validInput(x,t.value)||/^\d{1,5}\.$/.test(t.value)))x.value=t.value;
+        if(typeof t.miss==='string'&&validInput(x,t.miss))x.miss=t.miss;
+        if(t.hintOpen)x.hintOpen=true;
+        return x;
+      });
+      s.runs[id]={pos:run.pos,tasks};
+    }
+    s.log=d.log.slice(0,120).map(x=>{
+      ensure(has(topics,x.id)&&date(x.day)&&status(x.status));
+      return {id:x.id,day:x.day,status:x.status,review:!!x.review,previous:status(x.previous)?x.previous:''};
+    });
+    return s;
+  }
+  return {subjectNames,equipment,pieces,outfits,hair,mats,themes,rewards,owned,kind,copy,day,startRoom,initial,plan,begin,question,validInput,respond,equip,previewGift,claim,restore};
+})();

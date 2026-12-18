@@ -1,0 +1,10 @@
+{
+  "name": "watashi-no-atelier",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/logic.test.cjs",
+    "qa": "node tests/browser.cjs"
+  }
+}

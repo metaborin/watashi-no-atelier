@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7ed">
+<meta name="description" content="お話を読みながら４教科にふれて、好きな服と家具でお部屋を作ろう。">
+<title>わたしのアトリエ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1l5 9 10 2-7 8 1 10-9-5-9 5 1-10-7-8 10-2Z' stroke='%23ac693b' fill='%23ffd46b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="position:absolute" width="0" height="0" aria-hidden="true"><defs>
+<filter id="game-alpha" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feComponentTransfer><feFuncA type="linear" slope="1.56" intercept="-.52"/></feComponentTransfer></filter>
+</defs></svg>
+<main id="app"></main>
+<dialog id="overlay" aria-labelledby="modal-title"></dialog>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="storage-error" role="alert" hidden></div>
+<noscript>このアプリは JavaScript を使います。ブラウザで JavaScript を有効にしてください。</noscript>
+<script src="src/questions.js"></script>
+<script src="src/game.js"></script>
+<script src="src/art.js"></script>
+<script src="src/figures.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

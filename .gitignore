@@ -1,0 +1,13 @@
+# Local design work, browser tests and personal progress
+/output/
+/tmp/
+/assets/*.md
+アトリエの記録*.json
+*.log
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
