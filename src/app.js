@@ -444,7 +444,7 @@
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=3" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=3.1" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }

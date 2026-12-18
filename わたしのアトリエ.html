@@ -25,8 +25,8 @@ body,h1,h2,h3,p,ol{margin:0}
 button,select,input{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
 button{border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;line-height:1.45;touch-action:manipulation;transition:transform .15s,background-color .15s,box-shadow .15s,filter .15s}
 button:not(:disabled):active{transform:translateY(2px)}
-@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.025)}
- button:not(:disabled,.option,.item,.object):hover{transform:translateY(-2px)}
+/* 答えた後も、ポインターの下に出たボタンの端が上下に揺れないようにする。 */
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.035)}
  .item:not(:disabled):hover{border-color:#ab80ce}}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #4298c7;outline-offset:3px}
 button:disabled{opacity:.54;cursor:default}
@@ -124,7 +124,7 @@ p{line-height:1.8}
 .wardrobe .sprite{transform:rotate(-7deg)}
 .actions .decorate{color:#305f59;background:linear-gradient(150deg,#dbf7e7,#b3e7d7);border:1.5px solid #8cccc1;box-shadow:inset 0 3px #fff7,0 6px #79b6aa,0 10px 18px #63b28c21}
 .actions .decorate .sprite{height:64px}
-@media(hover:hover){.actions>button:hover{transform:translateY(-4px) scale(1.01)}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.actions>button:hover{transform:scale(1.01)}}
 /* お話と解答 */
 body:not([data-view="home"]) #app{align-items:start}
 body[data-view="learn"] .shell{width:min(92vw,865px)}
@@ -3973,7 +3973,7 @@ function GiftView({btn,icon,room,tile}){
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=3" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=3.1" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }

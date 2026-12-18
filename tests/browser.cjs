@@ -167,6 +167,22 @@ async function viewports(browser){
   await p.close();
   console.log('320 to 1440px: phone, tablet & desktop layouts checked');
 }
+async function buttonEdge(browser){
+  const p=await page(browser,1050,840),{click,target}=controls(p);
+  await click('start');await click('answer',1);
+  const next=target('next'),box=await next.boundingBox();
+  await p.mouse.move(box.x+box.width/2,box.y+box.height-1);
+  const stable=await next.evaluate(async el=>{
+    const tops=[];
+    for(let i=0;i<8;i++){
+      await new Promise(requestAnimationFrame);
+      tops.push(el.getBoundingClientRect().top);
+    }
+    return Math.max(...tops)-Math.min(...tops)<.5;
+  });
+  assert.ok(stable,'ポインターがボタンの下端にあっても位置が変わらない');
+  await click('next');await p.close();
+}
 async function touchFlow(browser){
   const p=await page(browser,375,750,true),{state,target}=controls(p);
   await target('decorate').tap();await target('equip','cat').tap();
@@ -182,7 +198,7 @@ async function touchFlow(browser){
 (async()=>{
  const browser=await chromium.launch({channel:process.env.ATELIER_BROWSER||'msedge',headless:true});
  try{
-   const results=await Promise.allSettled([playAll(browser,360),playAll(browser,1280),userFlow(browser),touchFlow(browser),viewports(browser)]);
+   const results=await Promise.allSettled([playAll(browser,360),playAll(browser,1280),userFlow(browser),touchFlow(browser),viewports(browser),buttonEdge(browser)]);
    for(const r of results)if(r.status==='rejected'){errors.push(String(r.reason));console.error(r.reason)}
    if(errors.length){console.error('Errors',errors.length,JSON.stringify(errors.slice(0,20)));process.exitCode=1}
    else console.log('No script or layout errors, no network requests');
