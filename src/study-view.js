@@ -147,6 +147,9 @@ function StudyView({btn,icon,sub,readText,giftBar}){
       <h3>単元のごほうび</h3>
       <p>星 ${gifts.correct.toLocaleString('ja-JP')}個　受け取り済み ${gifts.used} / ${gifts.total}個　受け取れる数 ${gifts.available}個</p>
       <p class="fine">復習やヒントを使った正解を含め、１問正解で星１個です。答えを見ただけでは増えません。星${Study.perGift}個ごとに１つ、各単元の全問に初めて正解したときにもう１つ選べます。全${gifts.total}個を集めると、星の累計がわかるトロフィーを飾れます。</p>
+      <h3>星のお店</h3>
+      <p>使える星 ${gifts.wallet.balance.toLocaleString('ja-JP')}個　使った星 ${gifts.wallet.spent.toLocaleString('ja-JP')}個　購入済み ${gifts.bought} / ${StarShop.ids.length}点</p>
+      <p class="fine">${gifts.goal?`今の目標は「${gifts.goal}」です。`:''}星は学習の正解数に応じてたまります。実際のお金はかかりません。買い物をしても、星の累計や単元のごほうびには影響しません。</p>
       ${[3,4].map(g=>`<details><summary>${g}年生の教科別の進み具合</summary>
         ${subjects.map(subj=>{
           const course=units.filter(u=>u.grade===g&&u.subject===subj);

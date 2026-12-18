@@ -23,20 +23,47 @@ const Art=(()=>{
   };
   function icon(name,z=22){return `<svg class="icon" aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`}
   const sheets={dolls:[1983,793],dolls2:[1983,793],dolls3:[1983,793],dolls4:[1983,793],
+    dolls5:[1983,793],dolls6:[1983,793],dolls7:[1983,793],salon2:[1536,1024],salon3:[1536,1024],
+    patisserie:[1536,1024],hobbies:[1536,1024],storybook:[1536,1024],
     extras:[1254,1254],furniture:[1536,1024],treasures:[1254,1254],salon:[1536,1024],
     lounge:[1536,1024],studio:[1536,1024],trophy:[1254,1254]};
   const frames={};
   function set(sheet,name,x,y,w,h){frames[name]=[sheet,x,y,w,h]}
-  Game.outfits.forEach((id,i)=>set(['dolls','dolls2','dolls3','dolls4'][Math.floor(i/4)],id,[24,520,1004,1492][i%4],4,484,788));
+  const columns={dolls5:[27,527,1020,1499],dolls6:[31,520,1012,1496],dolls7:[24,505,983,1482]};
+  Game.outfits.forEach((id,i)=>{
+    const sheet=i<4?'dolls':'dolls'+(Math.floor(i/4)+1);
+    const x=(columns[sheet]||[24,520,1004,1492])[i%4];
+    set(sheet,id,x,4,id==='swan'?498:id==='rainbow'?500:484,788);
+  });
   // 首の位置は服ごとに少しずつ異なる。元のボブは服の絵をそのまま表示する。
-  const necks=[257,247,252,251,257,247,251,251,257,247,252,253,255,254,266,273];
+  const necks=[257,247,252,251,257,247,251,251,257,247,252,253,255,254,266,273,
+    254,248,249,269,252,249,247,253,258,232,242,239];
   set('dolls','bob',104,16,305,213);
   // 顔の絵の切り出し範囲と、あごの下の合わせ位置（元画像の座標）。
   const heads={
     pony:[7,15,519,427,368,388],buns:[550,35,447,391,839,388],braids:[1090,50,407,447,1324,388],
     twins:[4,553,542,404,325,890],straight:[566,550,433,448,818,890],pixie:[1066,549,420,358,1344,890]
   };
-  for(const [id,[x,y,w,h]] of Object.entries(heads))set('salon',id,x,y,w,h);
+  const newHeads=[
+    [93,23,402,387,368,388],[590,48,390,374,839,388],[1070,40,407,466,1324,388],
+    [17,495,459,452,325,890],[540,543,475,453,818,890],[1100,547,399,452,1344,890],
+    [14,28,542,513,368,388],[561,18,458,396,839,388],[1082,12,454,524,1324,388],
+    [7,545,544,381,325,890],[552,538,470,410,818,890],[1069,511,431,468,1344,890]
+  ];
+  StarShop.categories.hairstyle.forEach((id,i)=>{heads[id]=newHeads[i]});
+  for(const [id,[x,y,w,h]] of Object.entries(heads)){
+    const i=StarShop.categories.hairstyle.indexOf(id);
+    set(i<0?'salon':i<6?'salon2':'salon3',id,x,y,w,h);
+  }
+  const furnishingFrames=[
+    [56,20,404,463],[524,90,488,345],[1091,10,365,468],
+    [11,537,496,470],[524,505,486,499],[1047,511,481,502],
+    [5,102,486,328],[528,18,483,453],[1053,5,437,476],
+    [18,524,478,480],[565,506,388,497],[1033,512,481,479],
+    [27,6,442,477],[591,7,341,470],[1064,4,423,475],
+    [55,497,396,513],[521,486,486,533],[1068,486,399,524]
+  ];
+  StarShop.categories.furniture.forEach((id,i)=>set(['patisserie','hobbies','storybook'][Math.floor(i/6)],id,...furnishingFrames[i]));
   [
     ['bed',35,34,460,440],['desk',544,5,435,471],['shell',1010,42,515,420],
     ['shelf',86,478,354,540],['vanity',544,478,433,536],['drawers',1045,478,452,538]
@@ -65,6 +92,9 @@ const Art=(()=>{
   const ratio=id=>frames[id][3]/frames[id][4];
   function sprite(id,cls='',extra=''){
     const [sheet,x,y,w,h]=frames[id], [W,H]=sheets[sheet];
+    // 同じシートで上下の髪の先が近い部分を、表示枠から外す。
+    if(id==='aqua')extra+=';clip-path:polygon(0 0,100% 0,100% 100%,68% 100%,63% 95%,0 95%)';
+    if(id==='indigo')extra+=';clip-path:polygon(0 0,69% 0,74% 6%,100% 6%,100% 100%,0 100%)';
     return `<span aria-hidden="true" class="sprite ${cls} sheet-${sheet}" style="--ratio:${w/h};aspect-ratio:${w}/${h};background-image:var(--${sheet});background-size:${100*W/w}% ${100*H/h}%;background-position:${100*x/(W-w)}% ${100*y/(H-h)}%;${extra}"></span>`
   }
   const logo=`<svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><g stroke="#754E82" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"><path d="M9 26v21q0 3 3 3h32q3 0 3-3V26L28 9Z" fill="#FFFAEE"/><path d="M8 29C3 32 0 26 4 22L24 5q4-4 8 0l20 17c4 4 1 10-4 7L28 12Z" fill="#D4B0EC"/><path d="M20 50V39a8 8 0 0 1 16 0v11" fill="#F5A1AB"/><path d="M40 1l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#FFCD5B"/></g><circle cx="31.4" cy="42" r="1.5" fill="white"/><circle cx="17" cy="27" r="3" fill="#FFD878"/></svg>`;

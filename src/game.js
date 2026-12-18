@@ -3,6 +3,7 @@ const Game = (() => {
   const {topics,stories,byId}=Curriculum;
   const subjectNames=['国語','算数','理科','社会'];
   const equipment={
+    ...Object.fromEntries(StarShop.ids.map(id=>[id,StarShop.items[id].name])),
     violet:'すみれの服',mint:'ミントの服',berry:'いちごの服',sky:'星空のドレス',
     sunny:'ひまわりの服',sailor:'マリンの服',forest:'森のドレス',snow:'雪のドレス',
     overalls:'デニムつなぎ',sakura:'さくらの着物',baker:'パン屋さん',mermaid:'貝がらドレス',
@@ -24,10 +25,12 @@ const Game = (() => {
     chair2:[89,86,18],piano:[69,89,23],bunny:[13,94,11],globe:[52,96,10],
     bed:[74,94,31],desk:[68,91,24],shell:[71,91,30],shelf:[12,81,17],vanity:[71,88,20],drawers:[89,83,17],
     easel:[13,88,17],record:[88,87,16],catbox:[12,83,18],fish:[88,87,16],tent:[70,91,28],kitchen:[68,92,25],
-    trophy:[52,96,12]
+    trophy:[52,96,12],
+    ...Object.fromEntries(StarShop.categories.furniture.map(id=>[id,StarShop.items[id].place]))
   };
   const outfits=['violet','mint','berry','sky','sunny','sailor','forest','snow','overalls','sakura','baker','mermaid','raincoat','kitten','apple','petal'];
-  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie'];
+  outfits.push(...StarShop.categories.dress);
+  const hairstyles=['bob','pony','buns','braids','twins','straight','pixie',...StarShop.categories.hairstyle];
   const hair=['none','pink','daisy','bow','snowpin','star','hat','tiara','beret','butterfly','cherries'];
   const mats=['lilac','peach','leaf','none'];
   const themes=['room','garden','night'];
@@ -41,6 +44,7 @@ const Game = (() => {
   const kind=id=>outfits.includes(id)?'dress':hairstyles.includes(id)?'hairstyle':hair.includes(id)?'hair':id==='garland'?'decoration':mats.includes(id)?'mat':'furniture';
   function owned(s,id){
     if(!Object.hasOwn(equipment,id))return false;
+    if(StarShop.has(id))return s.shop.bought.includes(id);
     if(id==='trophy')return s.studyGifts.length===prizes.length;
     if(prizes.includes(id))return s.studyGifts.includes(id);
     return !rewards[id]||s.gifts.includes(id);
@@ -61,7 +65,7 @@ const Game = (() => {
   const startRoom=()=>({dress:'violet',hairstyle:'bob',hair:'pink',mat:'lilac',theme:'room',decoration:false,
     furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
   function initial(){
-    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
+    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
   }
   function rowsAllowed(s,story,sub){
     const gr=s.tracks[sub]||story.grade;
@@ -170,6 +174,7 @@ const Game = (() => {
     ensure(d?.version===1&&has(byId,d.selected)&&Array.isArray(d.gifts)&&Array.isArray(d.later));
     s.selected=d.selected;s.sound=!!d.sound;s.reading=d.reading!==false;
     s.study=Study.restore(d.study,validInput);
+    s.shop=StarShop.restore(d.shop,s.study);
     ensure(d.studyGifts===undefined||Array.isArray(d.studyGifts));
     s.studyGifts=[...new Set((d.studyGifts||[]).filter(x=>prizes.includes(x)))];
     ensure(s.studyGifts.length<=Study.earnings(s.study).earned);

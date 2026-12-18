@@ -12,7 +12,7 @@ function inlineStyle(_,path){
 const html=source('index.html')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g,inlineStyle)
   .replace(/<script src="([^"]+)"><\/script>/g,(_,path)=>'<script>\n'+source(path).replace(/<\/script/gi,'<\\/script')+'\n</script>');
-if(html.includes('src="src/')||html.includes('rel="stylesheet"')||html.includes('url(assets/')||html.match(/url\(data:image\/webp/g)?.length!==14)throw Error('Missing resources');
+if(html.includes('src="src/')||html.includes('rel="stylesheet"')||html.includes('url(assets/')||html.match(/url\(data:image\/webp/g)?.length!==22)throw Error('Missing resources');
 write('docs/units.md',unitIndex());
 write(file,html);
 console.log(file,Buffer.byteLength(html),'bytes');

@@ -5,6 +5,9 @@
   --extras:url(assets/extras.webp);--furniture:url(assets/furniture.webp);--treasures:url(assets/treasures.webp);
   --dolls3:url(assets/dolls3.webp);--dolls4:url(assets/dolls4.webp);--salon:url(assets/salon.webp);
   --lounge:url(assets/lounge.webp);--studio:url(assets/studio.webp);--trophy:url(assets/trophy.webp);
+  --dolls5:url(assets/dolls5.webp);--dolls6:url(assets/dolls6.webp);--dolls7:url(assets/dolls7.webp);
+  --salon2:url(assets/salon2.webp);--salon3:url(assets/salon3.webp);
+  --patisserie:url(assets/patisserie.webp);--hobbies:url(assets/hobbies.webp);--storybook:url(assets/storybook.webp);
   --ink:#513d5a;--text:#513f53;--purple:#7650a8;--sub:#78647d;--deep:#583986;--border:#e8d8df;
   --shadow:0 6px 0 #b4789020,0 10px 24px #825d7c13;
   font-family:"UD Digi Kyokasho N","UD デジタル 教科書体 N","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic","Meiryo",system-ui,sans-serif;
@@ -69,13 +72,15 @@ p{line-height:1.8}
 .girl:before{height:7%;bottom:-1%}
 .doll{display:block;position:absolute;width:100%;bottom:0;filter:drop-shadow(1px 3px 1px #895b413b);transform-origin:50% 99%}
 .doll.hatted{width:89%;left:5.5%}
+.doll.cut-topknot:not(.hatted){width:97%;left:1.5%}
 .swatch{width:100%;aspect-ratio:1.1;background-position:80% 15%;background-size:cover;border-radius:12px;border:1px solid #a37a6836}
 .put-away{font-size:15px;text-align:center;margin:15px 0 0;color:#734464}
 .theme-night .object,.theme-night .girl{filter:sepia(.11) brightness(.97) saturate(1.12) drop-shadow(2px 3px 2px #71332c40)}
 .theme-night [data-prop="lamp"]{filter:drop-shadow(0 0 9px #fff1ad)}
 .theme-night .garland{filter:drop-shadow(0 1px 6px #fff4b9)}
-.doll>.sprite:first-child{width:100%}
-.sheet-dolls4,.sheet-salon,.sheet-lounge,.sheet-studio{filter:url(#game-alpha)}
+.doll>.sprite:first-child{width:100%;aspect-ratio:484/788!important}
+.sheet-dolls4,.sheet-salon,.sheet-lounge,.sheet-studio,
+.sheet-salon2,.sheet-salon3,.sheet-patisserie,.sheet-hobbies,.sheet-storybook{filter:url(#game-alpha)}
 .doll .face-layer{position:absolute;max-width:none;max-height:none}
 .doll .pin{margin-left:var(--pin-offset,0%)}
 .object[data-prop="trophy"]{container-type:inline-size}

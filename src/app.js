@@ -10,7 +10,11 @@
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const story=()=>byId[state.selected];
   const gifts=GiftView({btn,icon,room,tile});
-  const school=StudyView({btn,icon,sub,readText,giftBar:r=>gifts.meter(state,r)});
+  const shop=ShopView({btn,icon,room,tile});
+  const school=StudyView({btn,icon,sub,readText,giftBar:r=>gifts.meter(state,r)+shop.link(state)});
+  let product='',onlyAffordable=false,shopFrom={view:'home',y:0,shelf:0};
+  const shopBackText=()=>({study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',
+    edit:dressing()?'きせかえにもどる':'もようがえにもどる',giftPicker:'ごほうびへ',giftDone:'ごほうびへ',home:'へやにもどる'})[shopFrom.view]||'もどる';
   let giftChoice='',previousView='home',previousY=0,previousShelf=0;
   const backLabel=()=>({study:'単元にもどる',studyEnd:'まとめにもどる',practice:'もんだいにもどる',
     edit:dressing()?'きせかえにもどる':'もようがえにもどる',home:'へやにもどる'})[previousView];
@@ -70,14 +74,18 @@
   function warn(s){
     $('#storage-error').textContent=s;$('#storage-error').hidden=false;
   }
+  let lastRecord=null;
   function save(){
     if(storageFailed)return;
-    try{localStorage.setItem(storageKey,JSON.stringify(state));$('#storage-error').hidden=true}
+    try{
+      const raw=JSON.stringify(state);
+      localStorage.setItem(storageKey,raw);lastRecord=raw;$('#storage-error').hidden=true;
+    }
     catch{warn('このブラウザでは記録を保存できません。「おうちの方」で記録を書き出せます。')}
   }
   try{
     const raw=localStorage.getItem(storageKey);
-    if(raw)state=G.restore(raw);
+    if(raw){state=G.restore(raw);lastRecord=raw}
   }catch{storageFailed=true;warn('前の記録を読みこめませんでした。今の記録は「おうちの方」で書き出せます。')}
   function sound(type='tap'){
     if(!state.sound)return;
@@ -110,14 +118,16 @@
     return `<button type="button" class="${cls}" data-do="${act}" ${arg!==''?`data-id="${esc(arg)}"`:''} ${extra}>${label}</button>`
   }
   function top(){
-    const home=screen==='home',picking=screen==='giftPicker'||screen==='giftDone';
+    const home=screen==='home',picking=screen==='giftPicker'||screen==='giftDone',shopping=screen==='shop'||screen==='shopDone';
     const ready=home&&G.giftInfo(state).available;
     return `<header class="header">
-      ${home?`<h1 class="brand">${Art.logo}わたしのアトリエ</h1>`:picking?btn('giftBack',icon('back',18)+backLabel(),'back plain'):btn('home',icon('home')+'へやにもどる','back plain')}
+      ${home?`<h1 class="brand">${Art.logo}わたしのアトリエ</h1>`:
+        shopping?btn('shopBack',icon('back',18)+shopBackText(),'back plain'):
+        picking?btn('giftBack',icon('back',18)+backLabel(),'back plain'):btn('home',icon('home')+'へやにもどる','back plain')}
       <div class="header-right">
         ${['learn','study','studyEnd'].includes(screen)||screen==='practice'&&!G.question(task()).noRuby?btn('reading','ふりがな','plain reading','',`aria-pressed="${state.reading}"`):''}
         ${home?btn('album',icon('gift',23)+`<b>${state.gifts.length+state.studyGifts.length}</b><small> / ${Object.keys(G.rewards).length+G.prizes.length}</small>`,'plain count'+(ready?' has-gifts':''),'',`aria-label="プレゼントずかん${ready?'・ごほうび'+ready+'こ':''}"`):''}
-        ${picking&&previousView!=='home'?btn('home',icon('home',21),'plain round','','aria-label="へやにもどる"'):''}
+        ${(picking&&previousView!=='home')||(shopping&&shopFrom.view!=='home')?btn('home',icon('home',21),'plain round','','aria-label="へやにもどる"'):''}
         ${btn('audio',icon(state.sound?'sound':'mute',21),'round plain','',`aria-label="音を${state.sound?'消す':'出す'}" aria-pressed="${state.sound}"`)}
         ${home?btn('parent',icon('parent',21)+'<span>おうちの方</span>','plain adults','','aria-label="おうちの方"'):''}
       </div></header>`
@@ -126,7 +136,8 @@
     const entry=run(),s=story(), who=entry?entry.pos===4?'プレゼントを えらぶ':'つづきから':'お話を はじめる';
     const {available}=G.giftInfo(state);
     return `<div class="frame home-scene">${room(state.room,false,'',true)}
-        ${btn('book',icon('book',20)+s.grade+'年生・お話をえらぶ'+icon('down',15),'story-switch plain')}
+        <div class="scene-menu">${btn('book',icon('book',20)+`<span><span class="grade-prefix">${s.grade}年生・</span>お話をえらぶ</span>`+icon('down',15),'story-switch plain')}
+        ${shop.door(state)}</div>
       </div>
       <nav class="actions" aria-label="メニュー">
         ${btn('start',sprite('letter')+`<span class="cta-copy"><small>${s.title}　${entry?entry.pos===4?'４もん おわり':(entry.pos+1)+' / 4':'４もん'}</small><b>${who}</b></span>`+icon('right',28),'primary adventure')}
@@ -141,6 +152,7 @@
     document.body.dataset.view=view;
     const body={home:homeView,learn:quiz,reward:rewardView,edit:editView,done:finished,
       giftPicker:()=>gifts.picker(state,giftChoice),giftDone:()=>gifts.received(state,giftChoice,backLabel()),
+      shop:()=>shop.catalog(state,product,onlyAffordable),shopDone:()=>shop.done(state,product,shopBackText()),
       study:()=>school.portal(state.study),practice:quiz,studyEnd:()=>school.end(state.study,outcome)}[view]();
     main.innerHTML=`<div class="shell">${top()}${body}</div>`;
     Pencil.attach(view==='practice'?task():null);
@@ -163,7 +175,7 @@
   }
   function album(){
     dialog(icon('gift',27)+'プレゼントずかん',`<p class="summary">単元のごほうび　<b>${state.studyGifts.length} / ${G.prizes.length}</b></p>
-      ${gifts.meter(state)}
+      ${gifts.meter(state)}${shop.link(state)}
       <p class="summary">お話のプレゼント　<b>${state.gifts.length} / ${Object.keys(G.rewards).length}</b></p><div class="collection">${stories.map(s=>btn('read',`<span class="pair">${s.prizes.map(id=>`<i class="${G.owned(state,id)?'owned':''}">${tile(id)}</i>`).join('')}</span><small>${s.grade}年生</small><b>${s.title}</b>`,'album-item',s.id)).join('')}</div><p class="fine">お話を えらんで あそぼう。チェックは もっている しるしだよ。</p>`,'book')
   }
   function start(id=state.selected){
@@ -312,6 +324,80 @@
     if(claim){show('giftDone');sound('prize');burst()}
     else{giftBack();sound('wear');say(item(giftChoice)+'を つかったよ！')}
   }
+  // 別のタブで学習した星を店に反映する。確認中に残高が変わったら買い物を確定しない。
+  function syncRecord(){
+    if(storageFailed)return false;
+    let raw,next;
+    try{
+      raw=localStorage.getItem(storageKey);
+      if(!raw||raw===lastRecord)return false;
+      next=G.restore(raw);
+    }catch{return false}
+    state=next;lastRecord=raw;
+    activeProp='';undo=[];onlyAffordable=false;
+    const atShop=screen==='shop'||screen==='shopDone';
+    if(atShop)shopFrom={view:shopFrom.view==='study'?'study':'home',y:0,shelf:0};
+    show(atShop?'shop':['home','study','edit'].includes(screen)?screen:'home',false);
+    say('ほかの画面の 記録を よみこんだよ');
+    return true;
+  }
+  window.addEventListener('storage',e=>{if(e.key===storageKey)syncRecord()});
+  function openShop(id){
+    if(!['shop','shopDone'].includes(screen)){
+      shopFrom={view:screen,y:window.scrollY,shelf:$('.inventory')?.scrollTop||0};
+    }
+    product=StarShop.has(id)?id:shop.first(state);
+    onlyAffordable=false;
+    show('shop');
+    const shelf=$('.store .inventory'),selected=shelf.querySelector('.selected');
+    if(shelf.scrollHeight>shelf.clientHeight){
+      shelf.scrollTop=selected.getBoundingClientRect().top-shelf.getBoundingClientRect().top-7;
+    }
+  }
+  function shopBack(){
+    show(shopFrom.view);
+    if(shopFrom.view==='edit')$('.inventory').scrollTop=shopFrom.shelf;
+    window.scrollTo({top:shopFrom.y,behavior:'instant'});
+  }
+  function redrawShop(selector,resetShelf=false){
+    const top=$('.store .inventory').scrollTop;
+    show('shop',false);
+    if(!resetShelf)$('.store .inventory').scrollTop=top;
+    $(selector)?.focus({preventScroll:true});
+  }
+  function filterShop(){
+    const now=StarShop.wallet(state);
+    const group=shop.available(state,G.kind(product),now.balance);
+    onlyAffordable=!onlyAffordable&&group.length>0;
+    if(onlyAffordable&&!group.includes(product))product=group[0];
+    redrawShop('.stock-filter',true);
+  }
+  function wish(id){
+    if(screen!=='shop'||product!==id)return;
+    const goal=id===state.shop.goal?'':id;
+    if(!StarShop.target(state,goal))return;
+    save();redrawShop('.wish');
+    say(goal?item(id)+'を めあてにしたよ！':'めあてを はずしたよ');
+  }
+  function checkout(){
+    if(screen!=='shop'||G.owned(state,product)||StarShop.items[product].price>StarShop.wallet(state).balance)return;
+    dialog('これを 買う？',shop.checkout(state,product),'checkout');
+  }
+  function takeProduct(id,purchase){
+    if(screen!=='shop'||id!==product||!StarShop.has(id))return;
+    if(syncRecord())return;
+    if(purchase){
+      if(!modal.open||!modal.classList.contains('checkout')||!StarShop.buy(state,id))return;
+    }else if(!G.owned(state,id))return;
+    const before=G.copy(state.room);
+    G.previewGift(state.room,id);
+    if(shopFrom.view==='edit'){
+      record(before);
+      activeProp=section==='furniture'&&G.pieces[id]?id:'';
+    }else save();
+    if(purchase){show('shopDone');sound('prize');burst()}
+    else{shopBack();sound('wear');say(item(id)+'を つかったよ！')}
+  }
   const sections={dress:'おようふく',hairstyle:'かみがた',hair:'かみかざり',furniture:'家具',theme:'おへや',mat:'マット',decoration:'まど'};
   const dressTabs=['dress','hairstyle','hair'];
   const dressing=()=>dressTabs.includes(section);
@@ -325,8 +411,10 @@
     const tabs=(isDress?dressTabs:['furniture','theme','mat','decoration']).map(k=>btn('section',sections[k],section===k?'on':'',k,`aria-pressed="${section===k}"`)).join('');
     const cards=[...items].sort((a,b)=>Number(G.owned(state,b))-Number(G.owned(state,a))).map(id=>{
       const locked=!G.owned(state,id),on=selected(id), placed=section==='furniture'&&r.furniture[id];
-      const prize=locked&&G.prizes.includes(id),tag=prize?'・単元のごほうび':locked?'・まだもっていない':placed?'・おいてある':'';
-      return btn('equip',`<i>${tile(id)}</i><b>${item(id)}</b>${locked?icon(prize?'gift':'lock',16):placed||on?icon('check',16):''}`,`item ${on?'selected':''} ${locked?'locked':''} ${prize?'study-item':''}`,id,`aria-pressed="${on}" aria-label="${item(id)}${tag}"`);
+      const prize=locked&&G.prizes.includes(id),forSale=locked&&StarShop.has(id);
+      const tag=forSale?`・星のお店、星${StarShop.items[id].price}こ`:prize?'・単元のごほうび':locked?'・まだもっていない':placed?'・おいてある':'';
+      const mark=locked?icon(forSale?'star':prize?'gift':'lock',16):placed||on?icon('check',16):'';
+      return btn('equip',`<i>${tile(id)}</i><b>${item(id)}</b>${mark}`,`item ${on?'selected':''} ${locked?'locked':''} ${prize?'study-item':''} ${forSale?'shop-item':''}`,id,`aria-pressed="${on}" aria-label="${item(id)}${tag}"`);
     }).join('');
     return `<div class="editor ${isDress?'dress-up':'room-edit'}">
       <div class="edit-main">
@@ -356,6 +444,7 @@
   }
   function choose(id){
     if(!G.owned(state,id)){
+      if(StarShop.has(id))return openShop(id);
       if(G.prizes.includes(id)||id==='trophy')return openGifts(id);
       const s=byId[G.rewards[id]];
       dialog('プレゼント',`<div class="locked-info"><i>${tile(id)}</i><h3>${item(id)}</h3><p>${s.grade}年生の「${s.title}」を おわると えらべるよ。</p>${btn('read',s.title+'へ'+icon('arrow'),'primary',s.id)}</div>`);return;
@@ -377,7 +466,8 @@
     const alt={table:[15,90],piano:[15,90],chair:[91,83],chair2:[91,83],tree:[91,83],
       bear:[73,90],cat:[73,90],bunny:[73,90],lamp:[56,80],pot:[56,80],books:[89,99],globe:[89,99],
       bed:[17,94],desk:[14,92],shell:[16,91],shelf:[89,81],vanity:[13,90],drawers:[70,81],
-      easel:[69,88],record:[89,83],catbox:[89,86],fish:[70,83],tent:[15,90],kitchen:[15,92],trophy:[89,98]};
+      easel:[69,88],record:[89,83],catbox:[89,86],fish:[70,83],tent:[15,90],kitchen:[15,92],trophy:[89,98],
+      ...Object.fromEntries(StarShop.categories.furniture.map(id=>[id,StarShop.items[id].alternate]))};
     const reverse=!Object.keys(f).every(id=>position(id,...alt[id]).every((v,i)=>v===f[id][i]));
     for(const id in f){
       const [x,y]=reverse?alt[id]:G.pieces[id];
@@ -419,7 +509,7 @@
     const tabs=`<div class="tabs">${[['record','学習記録'],['settings','学習の設定'],['data','保存と移行']].map(([key,name])=>btn('parentTab',name,key===tab?'on':'',key)).join('')}</div>`;
     let body='';
     if(tab==='record'){
-      const info=G.giftInfo(state);
+      const info={...G.giftInfo(state),wallet:StarShop.wallet(state),bought:state.shop.bought.length,goal:item(state.shop.goal)};
       const count=Object.values(state.completed).reduce((n,m)=>n+m,0);
       const stats=Object.values(state.stats);
       const sums=[['お話クリア',count+'回'],['取り組んだ問題',stats.reduce((n,t)=>n+t.count,0)+'問'],['復習候補',stats.filter(t=>t.due).length+'問']];
@@ -437,14 +527,14 @@
         ${[3,4].map(g=>`<details ${state.later.some(x=>topics[x].story.grade===g)?'open':''}><summary>${g}年生の単元</summary>${G.subjectNames.map(k=>`<p><b>${k}</b></p>${Object.values(topics).filter(t=>t.story.grade===g&&t.subject===k).map(t=>`<label class="topic"><input type="checkbox" data-topic="${t.id}" ${state.later.includes(t.id)?'':'checked'}>${t.skill}</label>`).join('')}`).join('')}</details>`).join('')}`;
     }else{
       body=`<h3>記録を持ち運ぶ</h3>
-       <p>服・髪型・家具・ごほうび・お話や単元の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。手書きの線は保存しません。アプリから学習記録を送信することはありません。</p>
+       <p>服・髪型・家具・ごほうび・お店で買った品や星・お話や単元の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。手書きの線は保存しません。アプリから学習記録を送信することはありません。</p>
        <p>公開ページとダウンロード版は別々に記録されます。別の端末へ移る前やブラウザのデータを消す前に、記録を書き出してください。</p>
        ${btn('export',icon('save')+'記録を書き出す','primary data-btn')}
        <h3>別の記録を使う</h3><p>書き出した JSON ファイルを選んでください。読み込む前に確認できます。</p>
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=3.1" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=4" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }
@@ -535,6 +625,12 @@
     gifts:openGifts,giftBack,tryGift,giftTab:tab=>openGifts(gifts.first(state,tab)),
     claimStudy:()=>applyGift(true),wearGift:()=>applyGift(false),moreGifts:()=>openGifts(),
     editGift:()=>editor(G.kind(giftChoice)),
+    shop:openShop,shopBack,shopTab:category=>openShop(shop.first(state,category)),
+    tryProduct:id=>{product=id;redrawShop('.store .item.selected');sound('wear')},
+    wish,affordable:filterShop,checkout,buy:id=>takeProduct(id,true),useProduct:()=>takeProduct(product,false),
+    wallet:()=>dialog('星のきろく',shop.record(state),'wallet-dlg'),
+    editProduct:()=>editor(G.kind(product)),
+    earnStars:()=>shopFrom.view==='study'?shopBack():catalog(false),
     dress:()=>editor('dress'),decorate:()=>editor('furniture'),
     section:id=>{section=id;activeProp='';show('edit',false)},
     equip:choose,rotate:arrange,
@@ -545,7 +641,7 @@
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-do]');
     if(!b||b.disabled||drag)return;
-    if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift'].includes(b.dataset.do))sound();
+    if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct'].includes(b.dataset.do))sound();
     actions[b.dataset.do]?.(b.dataset.id);
   });
   modal.addEventListener('click',e=>{
@@ -557,6 +653,7 @@
     if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.key==='Escape'&&e.target.id==='unit-search'&&searchTerm)return;
     if(e.key==='Escape'&&['giftPicker','giftDone'].includes(screen))return giftBack();
+    if(e.key==='Escape'&&['shop','shopDone'].includes(screen))return shopBack();
     if(e.key==='Escape'&&screen!=='home'){if(['practice','studyEnd'].includes(screen))catalog();else show('home');return}
     if((screen==='learn'||screen==='practice')&&!task()?.status&&!G.question(task()).choices){
       if(/^[0-9.]$/.test(e.key)){e.preventDefault();digit(e.key)}
@@ -576,6 +673,7 @@
   function followLink(){
     const hash=location.hash.slice(1);
     if(hash==='study'){catalog(false);return}
+    if(hash==='shop'){openShop();return}
     if(hash==='gifts'){openGifts();return}
     const id=hash.startsWith('unit-')?hash.slice(5):'';
     const u=Lessons.byId[id];

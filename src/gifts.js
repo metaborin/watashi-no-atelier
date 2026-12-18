@@ -9,7 +9,7 @@ function GiftView({btn,icon,room,tile}){
     return pool.find(id=>!G.owned(s,id)&&id!=='trophy')||(!tab?'trophy':pool[0]);
   }
   const stars=n=>`<span class="star-strip" aria-label="星 ${n}こ / ${per}こ">${Array.from({length:per},(_,i)=>`<i class="${i<n?'lit':''}">${icon('star',24)}</i>`).join('')}</span>`;
-  const total=g=>`<span class="all-stars">${icon('star',23)} 星 ${g.correct.toLocaleString('ja-JP')}こ</span>`;
+  const total=g=>`<span class="all-stars">${icon('star',23)} 合計 ${g.correct.toLocaleString('ja-JP')}こ</span>`;
   function meter(s,run){
     const g=G.giftInfo(s),reached=g.available+g.used===g.total;
     const plus=run?.tasks.filter(t=>['solo','help'].includes(t.status)).length;
@@ -26,9 +26,12 @@ function GiftView({btn,icon,room,tile}){
   function earned(s,t){
     if(!['solo','help'].includes(t.status))return '';
     const g=G.giftInfo(s),ready=(t.milestone||t.firstClear)&&g.available;
+    const target=StarShop.items[s.shop.goal];
+    const reached=target&&StarShop.wallet(s).balance===target.price;
     return `<div class="star-gain">${icon('star',22)} 星 ＋１こ
       ${t.firstClear?'<span>はじめての 単元クリア！</span>':''}
-      ${ready?btn('gifts',icon('gift',18)+'ごほうびをえらぶ','plain tiny'):g.complete?total(g):''}</div>`;
+      ${ready?btn('gifts',icon('gift',18)+'ごほうびをえらぶ','plain tiny'):g.complete?total(g):''}
+      ${reached?btn('shop',icon('heart',17)+target.name+'が 買えるよ！','plain tiny ready-goal'):''}</div>`;
   }
   const caption=hidden=>hidden.length?`<p class="away-note">${hidden.map(name).join('、')}は しまうよ。「もようがえ」で また 出せるよ。</p>`:'';
   function picker(s,id){
@@ -62,6 +65,7 @@ function GiftView({btn,icon,room,tile}){
         </section>
       </div>
       <p class="gift-rule">${icon('star',20)}${g.complete?'１もん 正解するたびに、トロフィーの 星の数が ふえるよ！':`１もん 正解で 星１こ。星${per}こで ごほうび１つ。<wbr>はじめての 単元クリアで、もう１つ！`}</p>
+      ${g.complete?btn('shop',icon('star',18)+'星のお店へ'+icon('right',16),'shop-link after-gifts'):''}
     </section>`;
   }
   function received(s,id,back){
@@ -72,6 +76,7 @@ function GiftView({btn,icon,room,tile}){
         `<p class="gift-stored">${furniture?'「もようがえ」で すきな ところに おけるよ。':'「きせかえ」で いつでも えらべるよ。'}</p>`}
       <div class="done-bar">
       ${g.available?btn('moreGifts',icon('gift')+`あと ${g.available}こ えらぶ`,'primary next'):''}
+      ${g.complete?btn('shop',icon('star',19)+'星のお店へ','shop-link next'):''}
       ${btn('giftBack',icon('back',18)+back,(g.available?'plain':'primary')+' next')}
       ${btn('editGift',furniture?'もようがえ':'きせかえ','plain next')}
       </div></section>`;

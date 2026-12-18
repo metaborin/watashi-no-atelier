@@ -158,5 +158,5 @@ const Study=(()=>{
     s.current=raw.current;
     return s;
   }
-  return {initial,active,list,key,needs,order,counts,choose,begin,resume,discard,record,advance,retry,restore,earnings,perGift};
+  return {initial,active,list,key,needs,order,counts,choose,begin,resume,discard,record,advance,retry,restore,earnings,stars,perGift};
 })();
