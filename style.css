@@ -499,3 +499,54 @@ body[data-view="title"] #app{display:grid;align-items:start;justify-items:center
 }
 .header .slot-return span{display:grid;line-height:1.12}
 .header .slot-return small{font-size:.71em;color:#745d81;margin-top:3px}
+
+/* 絵本の幕開け。再生は短い１回のみ、セーブは最初から操作できる。 */
+.title-world{border-color:#bf92be;box-shadow:0 7px 0 #78538e25,0 18px 55px #80568d39,inset 0 0 0 2px #fce0aa}
+.title-sign{
+  background:
+    radial-gradient(ellipse at 50% 31%,#fffaf1f0 2%,#ffeddf8a 56%,transparent 88%),
+    linear-gradient(90deg,#5e3d89b3 0%,#9a6daf44 16%,transparent 30% 70%,#9a6daf44 84%,#5e3d89b3 100%),
+    linear-gradient(0deg,#cd8eaf52,#fff3da55),var(--room) center 48% / cover;
+  padding-block:34px 41px;gap:8px;
+}
+.title-sign:before{inset:12px;border-color:#ffe4a7;border-radius:15px;box-shadow:0 0 0 1px #85599462,inset 0 0 0 2px #fff8d596,inset 0 0 22px #64388c2f}
+.title-sign:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(circle,#fff4c1 0 24%,#ffe4a000 58%) 15% 25% / 22px 22px no-repeat,
+    radial-gradient(circle,#fff4c1 0 22%,#ffe4a000 56%) 85% 30% / 26px 26px no-repeat,
+    radial-gradient(circle,#fffdf6 0 21%,#ffeab300 60%) 26% 66% / 13px 13px no-repeat,
+    radial-gradient(circle,#fffdf6 0 18%,#ffeab300 60%) 77% 67% / 15px 15px no-repeat;
+  opacity:.68;
+}
+.title-mark{background:radial-gradient(circle at 40% 26%,#fffef9 20%,#ffeac4 100%);border:2px solid #fff9ed;box-shadow:0 0 0 1px #bb8655,0 5px 0 #93649a42,0 0 30px #fff0bda8}
+.title-kicker{color:#704a7f}
+.title-sign h1{color:#422855;text-shadow:0 2px #fff9ed,0 4px 14px #fbd995,0 6px 18px #a5688b42}
+.title-sign h1:before,.title-sign h1:after{content:"✦";display:inline-block;vertical-align:.38em;font-size:.43em;color:#985d2d;text-shadow:0 1px #fff9e2;margin-inline:.5em}
+.save-board{background:linear-gradient(#fff5ea,#fffafb 67%,#fff7eb)}
+.save-board>h2{color:#63436f}
+.save-card{position:relative;box-shadow:inset 0 0 0 1px #fff9,0 5px 0 #76538517;background:linear-gradient(145deg,#fffdf8,var(--slot-pale) 55%)}
+.save-art{border:1px solid color-mix(in srgb,var(--slot),white 65%);box-shadow:0 2px 0 color-mix(in srgb,var(--slot),transparent 88%)}
+.save-play{background:linear-gradient(165deg,color-mix(in srgb,var(--slot),white 9%),var(--slot) 62%)}
+@media(max-width:480px){
+  .title-sign{padding-block:27px 31px}
+  .title-sign h1:before,.title-sign h1:after{margin-inline:.3em}
+}
+@media(max-width:330px){
+  .title-sign h1:before,.title-sign h1:after{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .title-sign:before{animation:atelier-frame 880ms ease-out both}
+  .title-sign:after{animation:atelier-stars 1420ms ease-in-out .15s both}
+  .title-mark{animation:atelier-emblem 850ms cubic-bezier(.25,.75,.35,1.15) both}
+  .title-sign h1{animation:atelier-title 640ms cubic-bezier(.2,.64,.38,1) both}
+  .save-card{animation:atelier-seat 520ms cubic-bezier(.25,.75,.28,1) .08s both}
+  .save-card.save-2{animation-delay:.16s}
+  .save-card.save-3{animation-delay:.24s}
+  .save-card:focus-within{animation:none}
+}
+@keyframes atelier-frame{from{transform:scale(.965);opacity:.4}to{transform:scale(1);opacity:1}}
+@keyframes atelier-stars{0%{transform:scale(.94);opacity:.24}40%{opacity:1}100%{transform:scale(1);opacity:.68}}
+@keyframes atelier-emblem{from{transform:translateY(-12px) rotate(-9deg) scale(.88)}to{transform:none}}
+@keyframes atelier-title{from{transform:translateY(9px);opacity:.82}to{transform:none;opacity:1}}
+@keyframes atelier-seat{from{transform:translateY(8px);opacity:.87}to{transform:none;opacity:1}}
