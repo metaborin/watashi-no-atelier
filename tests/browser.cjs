@@ -12,7 +12,7 @@ const folder=path.join(root,'tmp','play');
 fs.mkdirSync(folder,{recursive:true});
 const shot=(p,name)=>p.screenshot({path:path.join(folder,name+'.png'),fullPage:true});
 async function page(browser,w,h,touch=false){
-  const p=await browser.newPage({viewport:{width:w,height:h},offline:true,reducedMotion:'reduce',hasTouch:touch});
+  const p=await browser.newPage({viewport:{width:w,height:h},offline:true,reducedMotion:'reduce',hasTouch:touch}); require('./open-first-slot.cjs')(p);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
   p.setDefaultTimeout(5000);
@@ -22,7 +22,7 @@ async function page(browser,w,h,touch=false){
 function controls(p,fast=false){
   const target=(action,id)=>p.locator('[data-do="'+action+'"]'+(id===undefined?'':'[data-id="'+id+'"]')).first();
   const click=(a,id)=>fast?target(a,id).evaluate(el=>{if(el.disabled)throw Error(el.outerHTML.slice(0,120));el.click()}):target(a,id).click();
-  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('watashi.ato1')));
+  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('watashi.ato1.slot1')));
   return {target,click,state};
 }
 async function check(p,label){

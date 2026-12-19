@@ -20,7 +20,13 @@ const html=source('index.html')
   .replace(/<script src="([^"]+)"><\/script>/g,(_,path)=>'<script>\n'+source(path).replace(/<\/script/gi,'<\\/script')+'\n</script>');
 if(html.includes('src="src/')||html.includes('rel="stylesheet"')||html.includes('url(assets/')||pending.size)throw Error('Missing resources '+[...pending].join(', '));
 write('docs/units.md',unitIndex());
-write(file,html);
+if(process.argv.includes('--publish')){
+  const bytes=Buffer.from(html), split=Math.ceil(bytes.length/2);
+  // Edge and Chrome can restore the exact original HTML. Each upload fits GitHub's browser limit.
+  const parts=['atelier-offline-v11-a.bin','atelier-offline-v11-b.bin'];
+  write(parts[0],bytes.subarray(0,split));write(parts[1],bytes.subarray(split));
+  write(file,source('scripts/offline-launcher.html').replace('__PARTS__',JSON.stringify(parts)).replace('__SIZE__',String(bytes.length)));
+}else write(file,html);
 console.log(file,Buffer.byteLength(html),'bytes');
 
 const app=source('index.html');

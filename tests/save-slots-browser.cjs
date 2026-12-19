@@ -1,0 +1,32 @@
+// Navigate the public entry (BASE_URL) or the standalone build, never test-only routes.
+const a=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+const open=(p,n)=>p.locator('[data-do="openSave"][data-id="'+(n-1)+'"]').click();
+const click=(p,act)=>p.locator('[data-do="'+act+'"]:visible').first().click();
+const value=(p,n)=>p.evaluate(n=>JSON.parse(localStorage.getItem('watashi.ato1.slot'+n)),n);
+(async()=>{
+  const options=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-dev-shm-usage']}:{};
+  const browser=await chromium.launch(options), ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,acceptDownloads:true});
+  const url=process.env.BASE_URL||pathToFileURL(path.resolve(__dirname,'../わたしのアトリエ.html')).href;
+  const errors=[],p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(url);
+  a.equal(await p.locator('.save-card').count(),3);
+  a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.keyboard.press('Tab');a.equal(await p.locator('[data-do="openSave"][data-id="0"]').evaluate(el=>document.activeElement===el),true);
+  await open(p,1);await click(p,'audio');a.equal((await value(p,1)).sound,true);await click(p,'title');
+  await open(p,2);a.equal((await value(p,2)).sound,false);await click(p,'title');
+  await open(p,3);a.equal((await value(p,3)).sound,false);await click(p,'title');
+  await p.reload();await open(p,1);a.equal((await value(p,1)).sound,true);
+  const other=await ctx.newPage(); await other.goto(url); await open(other,1);await click(other,'audio');
+  await p.waitForFunction(()=>document.querySelector('[data-do="audio"]')?.getAttribute('aria-pressed')==='false');
+  a.equal((await value(p,1)).sound,false);a.equal((await value(p,2)).sound,false);
+  await p.evaluate(()=>{const key='watashi.ato1',s=JSON.parse(localStorage.getItem(key+'.slot1'));s.sound=true;localStorage.clear();localStorage.setItem(key,JSON.stringify(s));});
+  await p.reload();a.equal((await value(p,1)).sound,true);a.equal(await value(p,2),null);
+  await p.evaluate(()=>localStorage.removeItem('watashi.ato1.slot1'));
+  await p.reload();a.equal(await value(p,1),null,'deleted slot must not re-import legacy');
+  if(process.env.TITLE_SCREENSHOT)await p.screenshot({path:process.env.TITLE_SCREENSHOT,fullPage:true});
+  a.deepEqual(errors,[]);
+  await browser.close();console.log('Three slots, slot isolation, legacy migration, stale tab, and mobile title verified');
+})().catch(e=>{console.error(e);process.exit(1)});

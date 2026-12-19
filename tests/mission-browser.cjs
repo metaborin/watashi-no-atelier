@@ -5,7 +5,7 @@ const {G,S,Daily}=require('../scripts/load.cjs');
 const root=path.resolve(__dirname,'..'),folder=path.join(root,'tmp','play');
 const url=pathToFileURL(path.join(root,'わたしのアトリエ.html')).href;
 fs.mkdirSync(folder,{recursive:true});
-const errors=[],storage='watashi.ato1',time=day=>new Date(day+'T12:00:00+09:00');
+const errors=[],storage='watashi.ato1.slot1',time=day=>new Date(day+'T12:00:00+09:00');
 function earn(s,date,n,sub=Daily.status(s,date).focus){
   s.study.subject=sub;
   const u=S.list(s.study)[0];
@@ -16,7 +16,7 @@ function earn(s,date,n,sub=Daily.status(s,date).focus){
 }
 async function setup(browser,width,height,date='2026-12-18',timer=false,prefix='daily',context=null){
   const touch=width<=820;
-  const p=context?await context.newPage():await browser.newPage({offline:true,viewport:{width,height},timezoneId:'Asia/Tokyo',reducedMotion:'reduce',hasTouch:touch,acceptDownloads:true});
+  const p=context?await context.newPage():await browser.newPage({offline:true,viewport:{width,height},timezoneId:'Asia/Tokyo',reducedMotion:'reduce',hasTouch:touch,acceptDownloads:true}); require('./open-first-slot.cjs')(p);
   p.on('pageerror',e=>errors.push(e.stack));
   p.on('request',r=>{if(/^http/.test(r.url()))errors.push(r.url())});
   p.setDefaultTimeout(10000);

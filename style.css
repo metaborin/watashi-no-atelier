@@ -464,3 +464,38 @@ rt{font-size:.5em;color:#795378}
  .actions>button{min-height:88px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.glint{display:none}}
+
+/* 絵本の表紙と、きょうだいそれぞれのセーブ */
+body[data-view="title"] #app{display:grid;align-items:start;justify-items:center;padding:clamp(10px,3vw,36px) 12px 28px;min-height:100svh;background:radial-gradient(ellipse at 16% 10%,#fdeac8 0%,transparent 43%),radial-gradient(ellipse at 90% 17%,#ebdaf9 0%,transparent 46%),#fff6ed}
+.title-world{width:min(100%,910px);border:1px solid #bd93ca;border-radius:26px;overflow:hidden;background:#fffdf7;box-shadow:0 8px 0 #ae84b043,0 18px 42px #775d8f24}
+.title-sign{position:relative;isolation:isolate;overflow:hidden;display:grid;justify-items:center;align-content:center;gap:6px;min-height:clamp(245px,34vw,340px);padding:28px 14px;text-align:center;color:#49305c;background:linear-gradient(180deg,#fff2e5aa,#fcdfebbf),var(--room) center 48% / cover}
+.title-sign:before{content:"";position:absolute;z-index:-1;inset:14px;border:1px solid #fff9ef;border-radius:14px;pointer-events:none}
+.title-mark{display:grid;place-items:center;background:#fffdf6;border:1px solid #d7a3ba;border-radius:50%;width:65px;height:65px;box-shadow:0 4px 0 #74518526}
+.title-mark svg{width:44px;height:44px}
+.title-kicker{font-size:.79rem;letter-spacing:.19em;margin-top:5px}
+.title-sign h1{font-size:clamp(1.7rem,6.8vw,3.6rem);line-height:1.2;letter-spacing:.005em;text-shadow:0 2px #fff,0 3px 9px #fffbee}
+.title-sign h1:focus{outline:none}
+.save-board{padding:clamp(14px,3vw,28px);text-align:center}
+.save-board>h2{font-size:clamp(1.1rem,3vw,1.45rem);margin-bottom:13px}
+.save-board>p{font-size:.82rem;color:#735b79;margin-top:16px}
+.save-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.save-card{--slot:#65478e;--slot-pale:#f1e6ff;display:grid;align-content:start;justify-items:center;gap:6px;min-width:0;padding:12px 8px;background:var(--slot-pale);border:1px solid color-mix(in srgb,var(--slot),white 52%);border-radius:16px;color:#493954}
+.save-card.save-2{--slot:#3f6b62;--slot-pale:#e5f5ed}
+.save-card.save-3{--slot:#8a5145;--slot-pale:#ffeadd}
+.save-art{position:relative;width:68px;height:68px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#fffdf6;color:var(--slot)}
+.save-art .doll{height:69px;width:43px}
+.save-card h2{font-size:1rem}
+.save-card p{font-size:.78rem;line-height:1.35;min-height:2.5em;display:grid;align-items:center}
+.save-play{min-height:44px;width:min(100%,165px);padding:7px;color:#fff;background:var(--slot);border-radius:999px;font-weight:800;box-shadow:0 3px 0 #33213b31}
+.header .slot-return{min-height:40px;white-space:nowrap;padding-inline:8px;font-size:.8rem}
+@media(max-width:430px){
+  .title-sign{min-height:212px;padding:22px 10px}
+  .save-grid{grid-template-columns:1fr;gap:9px}
+  .save-card{grid-template-columns:50px minmax(0,1fr) minmax(86px,auto);grid-template-rows:auto auto;text-align:left;justify-items:start;align-items:center;column-gap:9px;row-gap:1px;padding:8px}
+  .save-art{grid-row:1/3;width:48px;height:48px}
+  .save-art .doll{height:50px;width:31px}
+  .save-card p{min-height:0}
+  .save-play{grid-row:1/3;grid-column:3;white-space:nowrap;padding-inline:7px;font-size:.8rem}
+}
+.header .slot-return span{display:grid;line-height:1.12}
+.header .slot-return small{font-size:.71em;color:#745d81;margin-top:3px}

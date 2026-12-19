@@ -106,7 +106,7 @@ async function stale(b){
   const context=await b.newContext({offline:true,viewport:{width:1080,height:800},timezoneId:'Asia/Tokyo',reducedMotion:'reduce'});
   const {p,load,click,state}=await setup(b,1080,800,'2026-12-18',false,'week',context);
   const s=G.initial();earn(s,'2026-12-18',10,'算数');await load(s);
-  const other=await p.context().newPage();other.setDefaultTimeout(10000);
+  const other=await p.context().newPage(); require('./open-first-slot.cjs')(other);other.setDefaultTimeout(10000);
   other.on('pageerror',e=>errors.push(e.stack));
   await other.clock.setFixedTime(new Date('2026-12-18T12:00:00+09:00'));
   await other.goto(url+'#weekly');

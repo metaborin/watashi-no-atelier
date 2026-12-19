@@ -9,14 +9,14 @@ const url=pathToFileURL(path.join(root,'わたしのアトリエ.html')).href;
 const errors=[];
 fs.mkdirSync(folder,{recursive:true});
 async function open(browser,w=390,h=844){
-  const p=await browser.newPage({viewport:{width:w,height:h},offline:true,reducedMotion:'reduce',hasTouch:w<800,acceptDownloads:true});
+  const p=await browser.newPage({viewport:{width:w,height:h},offline:true,reducedMotion:'reduce',hasTouch:w<800,acceptDownloads:true}); require('./open-first-slot.cjs')(p);
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
   p.setDefaultTimeout(6500);
   await p.goto(url);
   const target=(act,id)=>p.locator(`button[data-do="${act}"]`+(id===undefined?'':`[data-id="${id}"]`)).first();
   const click=(act,id)=>target(act,id).click();
-  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('watashi.ato1')));
+  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('watashi.ato1.slot1')));
   const shot=(name,fullPage=true)=>p.screenshot({path:path.join(folder,name+'.png'),fullPage});
   const choose=async(id,length='next-5')=>{
     const u=L.byId[id];
@@ -201,7 +201,7 @@ async function allQuestions(browser,grade){
     await p.reload();await click('study');
     console.log(grade,subject,total,'questions cumulatively');
   }
-  const count=await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('watashi.ato1')).study.stats).length);
+  const count=await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('watashi.ato1.slot1')).study.stats).length);
   a.equal(count,total);
   await shot('catalog-done-'+grade,false);await p.close();
 }
