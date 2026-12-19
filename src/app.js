@@ -89,7 +89,7 @@
   function warn(s){
     $('#storage-error').textContent=s;$('#storage-error').hidden=false;
   }
-  let lastRecord=null, activeSlot=-1, visit=0;
+  let lastRecord=null, activeSlot=-1, visit=0, eraseRequest=null;
   // The old entry is a fallback backup only. Import it once, before any slots are opened.
   function migrateSlots(){
     try{
@@ -118,7 +118,58 @@
       <span class="title-mark" aria-hidden="true">${Art.logo}</span><p class="title-kicker">きせかえ × べんきょう</p>
       <h1 id="title-name" tabindex="-1">わたしのアトリエ</h1><p>星をあつめて、すきなへやを つくろう。</p></div>
       <div class="save-board"><h2>どのセーブで あそぶ？</h2><div class="save-grid">${cards}</div>
-      <p>きょうだいで あそぶときは、いつも じぶんの番号を えらんでね。</p></div></section>`;
+      <p>きょうだいで あそぶときは、いつも じぶんの番号を えらんでね。</p>
+      ${btn('saveManager','おうちの方：セーブデータの管理','save-manage')}</div></section>`;
+  }
+  function saveManager(){
+    if(screen!=='title')return;
+    eraseRequest=null;
+    let slots;
+    try{slots=slotKeys.map(key=>localStorage.getItem(key))}
+    catch{warn('セーブの一覧を読み込めません。ブラウザの保存設定を確認してください。');return}
+    dialog('セーブデータの管理',`<p>消す前に「書き出す」でバックアップを残せます。</p>
+      ${slots.map((raw,i)=>`<div class="save-manage-row"><b>セーブ ${i+1}</b>${raw===null?' <span>空き</span>':
+        btn('backupSlot','書き出す','save-secondary',i,`aria-label="セーブ ${i+1} を書き出す"`)+
+        btn('askErase','削除する','save-danger',i,`aria-label="セーブ ${i+1} を削除する"`)}</div>`).join('')}`,'save-manager');
+  }
+  function backupSlot(id){
+    const n=Number(id);
+    if(screen!=='title'||!modal.open||!slotKeys[n])return;
+    try{
+      const raw=localStorage.getItem(slotKeys[n]);
+      if(raw!==null)downloadRecord(raw,n);
+    }catch{warn('記録を書き出せませんでした。')}
+  }
+  function askErase(id){
+    const n=Number(id);
+    if(screen!=='title'||!modal.open||!slotKeys[n])return;
+    try{
+      const raw=localStorage.getItem(slotKeys[n]);
+      if(raw===null){saveManager();return}
+      eraseRequest={n,raw,legacy:n===0?localStorage.getItem(legacyKey):null};
+      dialog('セーブ '+(n+1)+' を削除しますか？',`<p>この枠の学習記録、集めたアイテムと設定が消えます。削除は取り消せません。ほかのセーブは残ります。</p>
+        <div class="save-manage-row">${btn('saveManager','キャンセル','save-secondary save-cancel')}${btn('eraseSlot','セーブ '+(n+1)+' を削除する','save-danger')}</div>`,'save-confirm');
+      $('.save-cancel')?.focus();
+    }catch{warn('記録を読み込めなかったため、削除していません。')}
+  }
+  function eraseSlot(){
+    if(screen!=='title'||!modal.open||!modal.classList.contains('save-confirm')||!eraseRequest)return;
+    const {n,raw,legacy}=eraseRequest;eraseRequest=null;
+    const key=slotKeys[n];
+    try{
+      if(localStorage.getItem(key)!==raw||(n===0&&localStorage.getItem(legacyKey)!==legacy)){
+        show('title');say('記録が変わりました。もう一度確認してください');return;
+      }
+      if(n===0){
+        // Retire the single-save backup so this slot cannot be restored by migration.
+        localStorage.setItem(migrationKey,'1');
+        localStorage.removeItem(legacyKey);
+      }
+      localStorage.removeItem(key);
+    }catch{show('title');warn('削除を完了できませんでした。ブラウザの保存設定を確認してください。');return}
+    show('title');$('#storage-error').hidden=true;
+    $('.save-manage')?.focus({preventScroll:true});
+    say('セーブ '+(n+1)+' を削除しました');
   }
   function save(){
     if(storageFailed||activeSlot<0)return false;
@@ -709,14 +760,15 @@
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=13" target="_blank" rel="noopener">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=14" target="_blank" rel="noopener">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }
-  function download(){
-    const uri=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=uri;a.download='アトリエ-セーブ'+(activeSlot+1)+'-'+G.day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(uri),30000);
+  function downloadRecord(raw,slot){
+    const uri=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+    const a=document.createElement('a');a.href=uri;a.download='アトリエ-セーブ'+(slot+1)+'-'+G.day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(uri),30000);
   }
+  function download(){downloadRecord(JSON.stringify(state),activeSlot)}
   modal.addEventListener('change',async e=>{
     if(activeSlot<0||syncRecord())return;
     const {track,topic,unitSetting}=e.target.dataset;
@@ -971,13 +1023,13 @@
     equip:choose,rotate:arrange,
     undo:()=>{if(!undo.length)return;state.room=undo.pop();activeProp='';save();redrawEditor()},
     remove:()=>{const old=G.copy(state.room);delete state.room.furniture[activeProp];activeProp='';record(old);redrawEditor()},
-    openSave,title:leaveSave,parent:()=>parentPage('record'),parentTab:parentPage,settings:()=>parentPage('settings'),export:download
+    openSave,saveManager,backupSlot,askErase,eraseSlot,title:leaveSave,parent:()=>parentPage('record'),parentTab:parentPage,settings:()=>parentPage('settings'),export:download
   };
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-do]');
     if(!b||b.disabled||drag)return;
     if(activeSlot>=0&&b.dataset.do!=='title'&&syncRecord())return;
-    if(!['openSave','equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownShelf','crownMode','crownRecall'].includes(b.dataset.do))sound();
+    if(activeSlot>=0&&!['openSave','equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownShelf','crownMode','crownRecall'].includes(b.dataset.do))sound();
     actions[b.dataset.do]?.(b.dataset.id);
   });
   modal.addEventListener('click',e=>{
