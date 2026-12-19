@@ -23,7 +23,7 @@ write('docs/units.md',unitIndex());
 if(process.argv.includes('--publish')){
   const bytes=Buffer.from(html), split=Math.ceil(bytes.length/2);
   // Edge and Chrome can restore the exact original HTML. Each upload fits GitHub's browser limit.
-  const parts=['atelier-offline-v12-a.bin','atelier-offline-v12-b.bin'];
+  const parts=['atelier-offline-v13-a.bin','atelier-offline-v13-b.bin'];
   write(parts[0],bytes.subarray(0,split));write(parts[1],bytes.subarray(split));
   write(file,source('scripts/offline-launcher.html').replace('__PARTS__',JSON.stringify(parts)).replace('__SIZE__',String(bytes.length)));
 }else write(file,html);
