@@ -3,7 +3,7 @@
   const G=Game,{stories,byId,topics}=Curriculum;
   const {tile,icon,sprite}=Art, $=selector=>document.querySelector(selector);
   const room=(r,edit=false,pick='',home=false)=>Art.room(r,edit,pick,home,r.furniture.trophy?G.giftInfo(state).correct:0);
-  const main=$('#app'), modal=$('#overlay'), storageKey='watashi.ato1';
+  const main=$('#app'), modal=$('#overlay'), legacyKey='watashi.ato1', slotKeys=[1,2,3].map(n=>legacyKey+'.slot'+n), migrationKey=legacyKey+'.slots-v1';
   const statusLabels={solo:'ひとりで正解',help:'ヒント・解き直し',explain:'解説を確認',skip:'まだ習っていない'};
   const sub={国語:'kokugo',算数:'sansu',理科:'rika',社会:'shakai'};
   const item=id=>G.equipment[id];
@@ -85,23 +85,75 @@
     return text.replace(rubyPattern,w=>`<ruby>${w}<rt>${readings[w]}</rt></ruby>`)
   }
   const run=()=>screen==='practice'?Study.active(state.study):state.runs[state.selected],task=()=>run()?.tasks[run().pos];
-  let state=G.initial(),screen='home',section,activeProp='',undo=[],choice='',drag=null,bookGrade=3,parentTab='record',timer,audio,storageFailed=false;
+  let state=G.initial(),screen='title',section,activeProp='',undo=[],choice='',drag=null,bookGrade=3,parentTab='record',timer,audio,storageFailed=false;
   function warn(s){
     $('#storage-error').textContent=s;$('#storage-error').hidden=false;
   }
-  let lastRecord=null;
-  function save(){
-    if(storageFailed)return;
+  let lastRecord=null, activeSlot=-1, visit=0;
+  // The old entry is a fallback backup only. Import it once, before any slots are opened.
+  function migrateSlots(){
     try{
-      const raw=JSON.stringify(state);
-      localStorage.setItem(storageKey,raw);lastRecord=raw;$('#storage-error').hidden=true;
-    }
-    catch{warn('このブラウザでは記録を保存できません。「おうちの方」で記録を書き出せます。')}
+      if(localStorage.getItem(migrationKey))return;
+      const raw=localStorage.getItem(legacyKey);
+      if(raw&&!localStorage.getItem(slotKeys[0])) localStorage.setItem(slotKeys[0],raw);
+      localStorage.setItem(migrationKey,'1');
+    }catch{warn('前の記録を移せませんでした。ブラウザの保存設定を確認してください。')}
   }
-  try{
-    const raw=localStorage.getItem(storageKey);
-    if(raw){state=G.restore(raw);lastRecord=raw}
-  }catch{storageFailed=true;warn('前の記録を読みこめませんでした。今の記録は「おうちの方」で書き出せます。')}
+  function summary(i){
+    try{
+      const raw=localStorage.getItem(slotKeys[i]);
+      return raw?{data:G.restore(raw)}:{};
+    }catch{return {damaged:true}}
+  }
+  function titleView(){
+    const cards=slotKeys.map((_,i)=>{
+      const {data,damaged}=summary(i), gifts=data?data.gifts.length+data.studyGifts.length:0;
+      const stars=data?StarShop.wallet(data).balance:0;
+      const detail=damaged?'記録を読みこめません':data?'星 '+stars.toLocaleString('ja-JP')+'こ ・ ごほうび '+gifts+'こ':'新しいへやを つくれるよ';
+      return `<article class="save-card save-${i+1}"><div class="save-art" aria-hidden="true">${data?Art.doll(data.room):Art.icon('home',40)}</div>
+      <h2>セーブ ${i+1}</h2><p>${detail}</p>
+      ${btn('openSave',data?'つづきから':'はじめる','save-play',i,('aria-label="セーブ '+(i+1)+' '+(data?'つづきから':'はじめる')+'"'+(damaged?' disabled':'')))}</article>`;
+    }).join('');
+    return `<section class="title-world" aria-labelledby="title-name"><div class="title-sign">
+      <span class="title-mark" aria-hidden="true">${Art.logo}</span><p class="title-kicker">きせかえ × べんきょう</p>
+      <h1 id="title-name" tabindex="-1">わたしのアトリエ</h1><p>星をあつめて、すきなへやを つくろう。</p></div>
+      <div class="save-board"><h2>どのセーブで あそぶ？</h2><div class="save-grid">${cards}</div>
+      <p>きょうだいで あそぶときは、いつも じぶんの番号を えらんでね。</p></div></section>`;
+  }
+  function save(){
+    if(storageFailed||activeSlot<0)return false;
+    try{
+      const key=slotKeys[activeSlot];
+      if(localStorage.getItem(key)!==lastRecord){
+        syncRecord();return false;
+      }
+      const raw=JSON.stringify(state);
+      localStorage.setItem(key,raw);lastRecord=raw;$('#storage-error').hidden=true;return true;
+    }catch{warn('このブラウザでは記録を保存できません。「おうちの方」で記録を書き出せます。');return false}
+  }
+  function openSave(id){
+    const n=Number(id);
+    if(screen!=='title'||!Number.isInteger(n)||n<0||n>=slotKeys.length)return;
+    migrateSlots();
+    try{
+      const raw=localStorage.getItem(slotKeys[n]);
+      state=raw?G.restore(raw):G.initial();lastRecord=raw;
+    }catch{warn('このセーブを読みこめませんでした。記録は上書きしていません。');return}
+    visit++;activeSlot=n;storageFailed=false;$('#storage-error').hidden=true;
+    section='';activeProp='';undo=[];choice='';drag=null;audio?.suspend().catch(()=>{});outcome=null;searchTerm='';catalogY=0;
+    dailyFrom='home';dailyY=0;month='';pickedDay='';setIndex=0;setChoice='';yearRound=0;setFrom={view:'home',y:0,shelf:0};
+    crownPick=[];crownMemory={};crownMine=false;crownFrom={view:'home',y:0,shelf:0};
+    product='';onlyAffordable=false;shopFrom={view:'home',y:0,shelf:0};giftChoice='';previousView='home';previousY=0;previousShelf=0;prepared='';mixMode='next';
+    show('home');
+    if(lastRecord===null&&!save())return;
+    followLink();main.querySelector('.brand')?.focus({preventScroll:true});
+  }
+  function leaveSave(){
+    visit++;activeSlot=-1;lastRecord=null;state=G.initial();audio?.suspend().catch(()=>{});
+    if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
+    show('title');$('#title-name')?.focus({preventScroll:true});
+  }
+  migrateSlots();
   function sound(type='tap'){
     if(!state.sound)return;
     try{
@@ -136,7 +188,7 @@
     const home=screen==='home',picking=screen==='giftPicker'||screen==='giftDone',shopping=screen==='shop'||screen==='shopDone';
     const ready=home&&G.giftInfo(state).available+weekly.info(state).available+monthly.info(state).available;
     return `<header class="header">
-      ${home?`<h1 class="brand">${Art.logo}わたしのアトリエ</h1>`:
+      ${home?`<h1 class="brand" tabindex="-1">${Art.logo}わたしのアトリエ</h1>`:
         setPages[screen]?btn(setPages[screen].prefix+'Back',icon('back',18)+setBackText(),'back plain'):
         screen==='daily'&&dailyFrom!=='home'?btn('dailyBack',icon('back',18)+(dailyFrom==='studyEnd'?'まとめにもどる':'単元にもどる'),'back plain'):
         atCrown()?btn('crownBack',icon('back',18)+crownBackText(),'back plain'):
@@ -148,6 +200,7 @@
         ${screen==='daily'?btn('weekly',icon('gift',18)+'今週へ','plain to-week'):''}
         ${(picking&&previousView!=='home')||(shopping&&shopFrom.view!=='home')||(atCrown()&&crownFrom.view!=='home')||(screen==='daily'&&dailyFrom!=='home')||(setPages[screen]&&setFrom.view!=='home')?btn('home',icon('home',21),'plain round','','aria-label="へやにもどる"'):''}
         ${btn('audio',icon(state.sound?'sound':'mute',21),'round plain','',`aria-label="音を${state.sound?'消す':'出す'}" aria-pressed="${state.sound}"`)}
+        ${home?btn('title','<span>タイトルへ<small>セーブ '+(activeSlot+1)+'</small></span>','plain slot-return','','aria-label="タイトルへもどる（セーブ '+(activeSlot+1)+'）"'):''}
         ${home?btn('parent',icon('parent',21)+'<span>おうちの方</span>','plain adults','','aria-label="おうちの方"'):''}
       </div></header>`
   }
@@ -169,6 +222,11 @@
     if(modal.open)modal.close();
     screen=view;drag=null;
     document.body.dataset.view=view;
+    if(view==='title'){
+      main.innerHTML=titleView();Pencil.attach(null);
+      if(reset)window.scrollTo({top:0,behavior:'instant'});
+      return;
+    }
     const body={home:homeView,learn:quiz,reward:rewardView,edit:editView,done:finished,
       giftPicker:()=>gifts.picker(state,giftChoice),giftDone:()=>gifts.received(state,giftChoice,backLabel()),
       crown:()=>crowns.catalog(state,crownPick,crownMine),crownDone:()=>crowns.done(state,crownPick,crownBackText()),
@@ -425,13 +483,14 @@
   }
   // 別のタブの星や王冠を店に反映する。確認中に残高が変わったら買い物を確定しない。
   function syncRecord(){
-    if(storageFailed)return false;
+    if(storageFailed||activeSlot<0)return false;
     let raw,next;
     try{
-      raw=localStorage.getItem(storageKey);
-      if(!raw||raw===lastRecord)return false;
+      raw=localStorage.getItem(slotKeys[activeSlot]);
+      if(raw===lastRecord)return false;
+      if(raw===null){leaveSave();say('このセーブは ほかの画面で変更されました');return true}
       next=G.restore(raw);
-    }catch{return false}
+    }catch{storageFailed=true;warn('記録を読みこめません。上書きはしていません。');return true}
     state=next;lastRecord=raw;
     activeProp='';undo=[];onlyAffordable=false;
     const atShop=screen==='shop'||screen==='shopDone';
@@ -447,7 +506,9 @@
     say('ほかの画面の 記録を よみこんだよ');
     return true;
   }
-  window.addEventListener('storage',e=>{if(e.key===storageKey)syncRecord()});
+  window.addEventListener('storage',e=>{
+    if(e.key===null||slotKeys.includes(e.key)){if(screen==='title')show('title',false);else if(e.key===null||e.key===slotKeys[activeSlot])syncRecord()}
+  });
   function openShop(id){
     if(!['shop','shopDone'].includes(screen)){
       shopFrom={view:screen,y:window.scrollY,shelf:$('.inventory')?.scrollTop||0};
@@ -644,19 +705,20 @@
        <p>服・髪型・家具・ごほうび・星・王冠・２つのお店で買った品やほしいもの・毎日・毎週・毎月のミッション・年間ミッション・連続学習・限定品・季節のシール・お話や単元の続き・学習記録は、このブラウザ内に保存します。名前や写真は使いません。手書きの線は保存しません。アプリから学習記録を送信することはありません。</p>
        <p>公開ページとダウンロード版は別々に記録されます。別の端末へ移る前やブラウザのデータを消す前に、記録を書き出してください。</p>
        ${btn('export',icon('save')+'記録を書き出す','primary data-btn')}
-       <h3>別の記録を使う</h3><p>書き出した JSON ファイルを選んでください。読み込む前に確認できます。</p>
+       <h3>別の記録を使う</h3><p>書き出した JSON ファイルを選ぶと、今のセーブ ${activeSlot+1} だけに読み込めます。</p>
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=10" download="わたしのアトリエ.html">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=11" target="_blank" rel="noopener">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }
   function download(){
     const uri=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=uri;a.download='アトリエの記録-'+G.day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(uri),30000);
+    const a=document.createElement('a');a.href=uri;a.download='アトリエ-セーブ'+(activeSlot+1)+'-'+G.day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(uri),30000);
   }
   modal.addEventListener('change',async e=>{
+    if(activeSlot<0||syncRecord())return;
     const {track,topic,unitSetting}=e.target.dataset;
     if(unitSetting){
       const s=state.study;s.paused=s.paused.filter(id=>id!==unitSetting);
@@ -670,12 +732,14 @@
       save();
     }
     if(e.target.id==='take-in'&&e.target.files.length){
-      const file=e.target.files[0];
+      const file=e.target.files[0], token=visit, record=lastRecord;
       try{
         if(file.size>1500000)throw Error();
         const replacement=G.restore(await file.text());
-        if(confirm('今の記録を選んだファイルの記録に置き換えますか？')){
-          state=replacement;storageFailed=false;save();show('home');say('記録を読みこみました')
+        if(token!==visit||record!==lastRecord||syncRecord())return;
+        if(confirm('セーブ '+(activeSlot+1)+' の記録だけを、選んだファイルの記録に置き換えますか？')){
+          const before=state;state=replacement;
+          if(save()){show('home');say('記録を読みこみました')}else if(state===replacement){state=before}
         }
       }catch{if($('.import-msg'))$('.import-msg').textContent='アトリエの記録ファイルを読み込めませんでした。今の記録はそのままです。'}
       e.target.value='';
@@ -907,11 +971,12 @@
     equip:choose,rotate:arrange,
     undo:()=>{if(!undo.length)return;state.room=undo.pop();activeProp='';save();redrawEditor()},
     remove:()=>{const old=G.copy(state.room);delete state.room.furniture[activeProp];activeProp='';record(old);redrawEditor()},
-    parent:()=>parentPage('record'),parentTab:parentPage,settings:()=>parentPage('settings'),export:download
+    openSave,title:leaveSave,parent:()=>parentPage('record'),parentTab:parentPage,settings:()=>parentPage('settings'),export:download
   };
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-do]');
     if(!b||b.disabled||drag)return;
+    if(activeSlot>=0&&b.dataset.do!=='title'&&syncRecord())return;
     if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownShelf','crownMode','crownRecall'].includes(b.dataset.do))sound();
     actions[b.dataset.do]?.(b.dataset.id);
   });
@@ -921,7 +986,8 @@
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close();
   });
   document.addEventListener('keydown',e=>{
-    if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(activeSlot<0||modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(syncRecord())return;
     if(e.key==='Escape'&&e.target.id==='unit-search'&&searchTerm)return;
     if(e.key==='Escape'&&['giftPicker','giftDone'].includes(screen))return giftBack();
     if(e.key==='Escape'&&['shop','shopDone'].includes(screen))return shopBack();
@@ -945,6 +1011,7 @@
   // GitHubの単元一覧から、該当する単元の練習方法を開く。
   // URLに入れるのは画面名か教材IDのみ。学習の履歴・設定や解答は共有しない。
   function followLink(){
+    if(activeSlot<0){show('title');return}
     const hash=location.hash.slice(1);
     if(Object.hasOwn(setPages,hash)){openSets(hash);return}
     if(hash==='daily'){openDaily();return}
