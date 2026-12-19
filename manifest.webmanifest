@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "わたしのアトリエ",
+  "short_name": "アトリエ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7ed",
+  "theme_color": "#fff7ed",
+  "icons": [
+    {"src": "icons/atelier-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/atelier-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
