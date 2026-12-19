@@ -13,7 +13,7 @@ function practiceDay({day,changeGrade}){
     if(!el||el.disabled)throw Error('Missing '+act+' on '+day);
     el.click();
   };
-  const state=()=>JSON.parse(localStorage.getItem('watashi.ato1'));
+  const state=()=>JSON.parse(localStorage.getItem('watashi.ato1.slot1'));
   if(Game.day()!==day)throw Error('Expected '+day+' but found '+Game.day());
   if(changeGrade){
     hit('annual');hit('yearUse','set');
@@ -53,7 +53,7 @@ async function spend(p,i,prior){
   a.deepEqual(await p.locator('.crown-good.chosen').evaluateAll(list=>list.map(b=>b.dataset.id)),ids);
   await click('crownCheckout');await click('crownBuy');await click('crownBack');
   await p.reload();
-  const s=G.restore(await p.evaluate(()=>localStorage.getItem('watashi.ato1')));
+  const s=G.restore(await p.evaluate(()=>localStorage.getItem('watashi.ato1.slot1')));
   a.deepEqual(CrownShop.wallet(s),{earned:i+1,spent:i+1,balance:0,full:i+1===CrownShop.sets.length});
   a.deepEqual(Annual.status(s),Annual.status(prior));a.deepEqual(Shop.wallet(s),Shop.wallet(prior));
   if(CrownShop.groupOf(ids[0])==='decor'){
@@ -68,7 +68,7 @@ async function spend(p,i,prior){
 (async()=>{
   const b=await chromium.launch({channel:process.env.ATELIER_BROWSER||'msedge',headless:true});
   try{
-    const p=await b.newPage({offline:true,timezoneId:'Asia/Tokyo',viewport:{width:790,height:900},reducedMotion:'reduce'});
+    const p=await b.newPage({offline:true,timezoneId:'Asia/Tokyo',viewport:{width:790,height:900},reducedMotion:'reduce'}); require('./open-first-slot.cjs')(p);
     p.on('pageerror',e=>errors.push(String(e.stack)));
     p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
     const date=(i,j)=>new Date(Date.UTC(2026,3+i,j,3));
@@ -89,7 +89,7 @@ async function spend(p,i,prior){
         if(d===7)a.equal(report.progress,(m%12+1)+'/12');
       }
       await p.reload();
-      const s=G.restore(await p.evaluate(()=>localStorage.getItem('watashi.ato1')));
+      const s=G.restore(await p.evaluate(()=>localStorage.getItem('watashi.ato1.slot1')));
       a.equal(s.study.grade,m<12?3:4);a.equal(G.giftInfo(s).correct,(m+1)*35);
       a.equal(Annual.status(s).crowns,Math.floor((m+1)/12));
       a.equal(Monthly.ledger(s.daily).stickers,m+1);a.equal(Annual.earned(s),m>=11?3:0);

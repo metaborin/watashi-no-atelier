@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..'),folder=path.join(root,'tmp','play');
 const url=pathToFileURL(path.join(root,'わたしのアトリエ.html')).href;
 const errors=[];
 fs.mkdirSync(folder,{recursive:true});
-const saveKey='watashi.ato1';
+const saveKey='watashi.ato1.slot1';
 const seed=()=>{
   const s=G.initial();s.study.subject='国語';
   const r=S.begin(s.study,'3-kanji-read','all');
@@ -19,7 +19,7 @@ const seed=()=>{
   return s;
 };
 async function setup(browser,width,height){
-  const p=await browser.newPage({viewport:{width,height},hasTouch:width<800,offline:true,reducedMotion:'reduce',acceptDownloads:true});
+  const p=await browser.newPage({viewport:{width,height},hasTouch:width<800,offline:true,reducedMotion:'reduce',acceptDownloads:true}); require('./open-first-slot.cjs')(p);
   p.on('pageerror',e=>errors.push(e.stack));
   p.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())});
   p.setDefaultTimeout(6000);

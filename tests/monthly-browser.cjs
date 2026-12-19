@@ -188,7 +188,7 @@ async function tabs(b){
   const context=await b.newContext({offline:true,viewport:{width:1050,height:830},timezoneId:'Asia/Tokyo',reducedMotion:'reduce'});
   const {p,load,state,click}=await setup(b,1050,830,'2026-12-18',false,'month',context);
   const s=G.initial();earn(s,'2026-12-10',30,'算数');await load(s);
-  const other=await context.newPage();other.setDefaultTimeout(10000);
+  const other=await context.newPage(); require('./open-first-slot.cjs')(other);other.setDefaultTimeout(10000);
   other.on('pageerror',e=>errors.push(e.stack));
   await other.goto(url+'#monthly');
   await click('monthly');await click('seasonTry','santa');await click('seasonAsk','santa');
