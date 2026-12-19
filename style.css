@@ -550,3 +550,12 @@ body[data-view="title"] #app{display:grid;align-items:start;justify-items:center
 @keyframes atelier-emblem{from{transform:translateY(-12px) rotate(-9deg) scale(.88)}to{transform:none}}
 @keyframes atelier-title{from{transform:translateY(9px);opacity:.82}to{transform:none;opacity:1}}
 @keyframes atelier-seat{from{transform:translateY(8px);opacity:.87}to{transform:none;opacity:1}}
+
+/* Per-slot management lives outside the play buttons. */
+.save-manage,.save-manage-row button{min-height:44px;border-radius:12px;padding:.55rem .85rem;font:inherit;font-weight:700;cursor:pointer}
+.save-manage,.save-secondary{color:#614256;background:#fff8ee;border:1px solid #b99183}
+.save-manage{display:block;margin:.7rem auto 0;font-size:.86rem}
+.save-manage-row{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;padding:.65rem 0}
+.save-manage-row b{margin-right:auto}
+.save-danger{background:#fff2f2;color:#842d41;border:1px solid #c27484}
+.save-confirm .save-manage-row{justify-content:flex-end}
