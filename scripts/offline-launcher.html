@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>わたしのアトリエ｜オフライン版</title>
+<style>
+:root{font:700 17px system-ui,sans-serif;color:#49305c;background:#fff2e5}
+main{box-sizing:border-box;width:min(92%,620px);margin:7vh auto;padding:clamp(16px,5vw,38px);background:#fffdfc;border:1px solid #d7a3ba;border-radius:22px}
+h1{font-size:clamp(1.1rem,5vw,1.85rem)}p{line-height:1.7}
+button{font:inherit;min-height:48px;padding:10px 18px;border:0;border-radius:999px;background:#65478e;color:white;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}a{color:#583986}
+</style></head><body><main>
+<h1>わたしのアトリエ｜オフライン版</h1>
+<p>約30 MBのHTMLファイルを保存します。保存したファイルは、インターネットなしで開けます。セーブの記録は入っていません。</p>
+<button type="button" id="download">単体HTMLを保存する</button>
+<p id="status" role="status" aria-live="polite"></p>
+<p><a href="./">公開アプリを開く</a></p>
+</main><script>
+'use strict';
+const names=__PARTS__, size=__SIZE__, button=document.querySelector('#download'), status=document.querySelector('#status');
+button.addEventListener('click',async()=>{
+  button.disabled=true;status.textContent='オフライン版を 準備しています…';
+  try{
+    const parts=await Promise.all(names.map(async name=>{
+      const response=await fetch(name);
+      if(!response.ok)throw Error('download');
+      return response.arrayBuffer();
+    }));
+    if(parts.reduce((n,item)=>n+item.byteLength,0)!==size)throw Error('size');
+    const url=URL.createObjectURL(new Blob(parts,{type:'text/html;charset=utf-8'})), link=document.createElement('a');
+    link.download='わたしのアトリエ.html';link.href=url;document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    status.textContent='保存を開始しました。ブラウザのダウンロードをご確認ください。';
+  }catch{status.textContent='保存できませんでした。インターネットにつないで、もう一度お試しください。'}
+  finally{button.disabled=false;}
+});
+</script></body></html>
