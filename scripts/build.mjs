@@ -24,9 +24,11 @@ write(file,html);
 console.log(file,Buffer.byteLength(html),'bytes');
 
 const app=source('index.html');
-const paths=['./','index.html','manifest.webmanifest','icons/atelier-192.png','icons/atelier-512.png',
+const iconUrls=JSON.parse(source('manifest.webmanifest')).icons.map(({src})=>src);
+const paths=[...new Set(['./','index.html','manifest.webmanifest','icons/atelier-192.png','icons/atelier-512.png',
   ...[...app.matchAll(/(?:href|src)="((?:[a-z-]+\.css|src\/[^"]+)(?:\?[^"]*)?)"/g)].map(([,path])=>path),
-  ...readdirSync('assets').filter(name=>name.endsWith('.webp')).sort().map(name=>'assets/'+name)];
+  ...readdirSync('assets').filter(name=>name.endsWith('.webp')).sort().map(name=>'assets/'+name),
+  ...iconUrls])];
 const hash=createHash('sha256');
 for (const path of paths.filter(path=>path!=='./')) hash.update(path).update(read(path.split('?')[0]));
 const worker=source('scripts/sw-template.js');
