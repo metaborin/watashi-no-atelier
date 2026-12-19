@@ -146,7 +146,7 @@
     product='';onlyAffordable=false;shopFrom={view:'home',y:0,shelf:0};giftChoice='';previousView='home';previousY=0;previousShelf=0;prepared='';mixMode='next';
     show('home');
     if(lastRecord===null&&!save())return;
-    followLink();main.querySelector('.brand')?.focus({preventScroll:true});
+    sound();followLink();main.querySelector('.brand')?.focus({preventScroll:true});
   }
   function leaveSave(){
     visit++;activeSlot=-1;lastRecord=null;state=G.initial();audio?.suspend().catch(()=>{});
@@ -709,7 +709,7 @@
        <input type="file" accept=".json,application/json" id="take-in"><p role="status" class="import-msg"></p>
        ${location.protocol==='https:'?`<h3>パソコンでオフラインでも遊ぶ</h3>
        <p>アプリ本体を１つのHTMLファイルで保存できます。学習記録は含まれません。続きから遊ぶ場合は、上のボタンで記録も書き出してください。</p>
-       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=12" target="_blank" rel="noopener">${icon('save')}オフライン版をダウンロード</a>`:''}`;
+       <a class="primary data-btn offline-link" href="./わたしのアトリエ.html?v=13" target="_blank" rel="noopener">${icon('save')}オフライン版をダウンロード</a>`:''}`;
     }
     dialog(icon('parent',25)+'おうちの方へ',tabs+body,'parents')
   }
@@ -977,7 +977,7 @@
     const b=e.target.closest('[data-do]');
     if(!b||b.disabled||drag)return;
     if(activeSlot>=0&&b.dataset.do!=='title'&&syncRecord())return;
-    if(!['equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownShelf','crownMode','crownRecall'].includes(b.dataset.do))sound();
+    if(!['openSave','equip','preview','audio','answer','check','claim','tryGift','claimStudy','wearGift','tryProduct','buy','useProduct','weekClaim','weekUse','seasonClaim','seasonUse','yearUse','crownBuy','crownUse','crownPick','crownTheme','crownOrder','crownShelf','crownMode','crownRecall'].includes(b.dataset.do))sound();
     actions[b.dataset.do]?.(b.dataset.id);
   });
   modal.addEventListener('click',e=>{

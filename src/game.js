@@ -77,7 +77,7 @@ const Game = (() => {
   const startRoom=()=>({dress:'violet',hairstyle:'bob',hair:'pink',mat:'lilac',theme:'room',decoration:false,
     furniture:Object.fromEntries(['table','chair','cat','books'].map(id=>[id,pieces[id].slice(0,2)]))});
   function initial(){
-    return {version:1,sound:false,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),crownShop:CrownShop.initial(),daily:Daily.initial(),weekly:Weekly.initial(),monthly:Monthly.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
+    return {version:1,sound:true,reading:true,room:startRoom(),gifts:[],studyGifts:[],shop:StarShop.initial(),crownShop:CrownShop.initial(),daily:Daily.initial(),weekly:Weekly.initial(),monthly:Monthly.initial(),selected:'snack',runs:{},completed:{},stats:{},later:[],tracks:{},log:[],study:Study.initial()};
   }
   function rowsAllowed(s,story,sub){
     const gr=s.tracks[sub]||story.grade;
@@ -192,7 +192,7 @@ const Game = (() => {
     const date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v);
     const status=v=>['solo','help','explain','skip'].includes(v);
     ensure(d?.version===1&&has(byId,d.selected)&&Array.isArray(d.gifts)&&Array.isArray(d.later));
-    s.selected=d.selected;s.sound=!!d.sound;s.reading=d.reading!==false;
+    s.selected=d.selected;s.sound=d.sound!==false;s.reading=d.reading!==false;
     s.study=Study.restore(d.study,validInput);
     for(const [id,t] of Object.entries(d.stats)){
       ensure(has(topics,id)&&count(t.count)&&count(t.solo)&&date(t.last)&&(!t.due||date(t.due))&&status(t.status));
